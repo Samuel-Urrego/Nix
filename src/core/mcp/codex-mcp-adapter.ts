@@ -1,7 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { getCodexConfigPath } from "../config/global-paths.js";
+import { readConfigurationFile, writeConfigurationFile } from "./config-file-safety.js";
 import type { McpAgentAdapter } from "./mcp-agent-adapter.js";
 import type { McpLocalServer } from "./mcp-contracts.js";
 
@@ -48,18 +46,11 @@ export function createCodexMcpAdapter(): McpAgentAdapter {
 }
 
 async function readConfig(root: string): Promise<string> {
-  try {
-    return await readFile(codexConfigPath(root), "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
-    throw error;
-  }
+  return (await readConfigurationFile(codexConfigPath(root))) ?? "";
 }
 
 async function writeConfig(root: string, content: string): Promise<void> {
-  const file = codexConfigPath(root);
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, content, "utf8");
+  await writeConfigurationFile(codexConfigPath(root), "codex", content);
 }
 
 function findSection(text: string, id: string): Section | undefined {

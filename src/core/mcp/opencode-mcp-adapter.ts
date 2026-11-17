@@ -1,7 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { getOpenCodeConfigPath } from "../config/global-paths.js";
+import { readConfigurationFile, writeConfigurationFile } from "./config-file-safety.js";
 import type { McpAgentAdapter } from "./mcp-agent-adapter.js";
 import type { McpLocalServer } from "./mcp-contracts.js";
 
@@ -62,8 +60,7 @@ export function createOpenCodeMcpAdapter(): McpAgentAdapter {
       const existing = await readConfig(root);
       let text = existing ?? "{\n  \"$schema\": \"https://opencode.ai/config.json\"\n}\n";
       text = writeServerIntoDocument(text, id, server);
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, text, "utf8");
+      await writeConfigurationFile(file, "opencode", text);
     },
     async removeServer(root, id) {
       const file = openCodeConfigPath(root);
@@ -71,19 +68,13 @@ export function createOpenCodeMcpAdapter(): McpAgentAdapter {
       if (existing === null) return;
       let text = existing;
       text = removeServerFromDocument(text, id);
-      await writeFile(file, text, "utf8");
+      await writeConfigurationFile(file, "opencode", text);
     }
   };
 }
 
 async function readConfig(root: string): Promise<string | null> {
-  const file = openCodeConfigPath(root);
-  try {
-    return await readFile(file, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
+  return readConfigurationFile(openCodeConfigPath(root));
 }
 
 function writeServerIntoDocument(text: string, id: string, server: McpLocalServer): string {
