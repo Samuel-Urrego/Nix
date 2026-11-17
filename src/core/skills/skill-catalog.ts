@@ -196,6 +196,23 @@ export const skillCatalog: ReadonlyArray<SkillCatalogEntry> = [
     stackTags: ["backend", "python", "fastapi", "security"]
   },
   {
+    id: "craft-assets",
+    name: "Craft Assets",
+    description: "Turn a coded recipe into exported web assets: Hyperframes motion bundles and PhotoCraft image edits.",
+    source: { kind: "bundled", path: "skills/craft-assets" },
+    license: "Apache-2.0",
+    version: "1.0.0",
+    dependencies: [
+      { kind: "command", name: "npx", description: "npx for the Hyperframes CLI", required: false },
+      { kind: "command", name: "ffmpeg", description: "FFmpeg and FFprobe on PATH for video renders and measurement", required: false },
+      { kind: "command", name: "photocraft-cli", description: "PhotoCraft headless CLI for image recipes", required: false }
+    ],
+    compatibleAgents: ["opencode", "codex"],
+    installPaths: installPaths("craft-assets"),
+    updatePolicy: "pinned",
+    stackTags: ["frontend", "assets", "motion", "image"]
+  },
+  {
     id: "rust-stack",
     name: "Rust Stack",
     description: "Pick the Rust framework from the installed crates: Axum, Actix, Rocket, SQLx, Diesel, SeaORM, Tauri, Leptos.",

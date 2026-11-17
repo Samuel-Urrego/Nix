@@ -11,6 +11,7 @@ test("skill catalog declares the requested skills with unique ids and install pa
       "araxys-integration",
       "brag",
       "cpp-stack",
+      "craft-assets",
       "csharp-stack",
       "css-stack",
       "design-taste-frontend",
@@ -71,6 +72,20 @@ test("skill catalog records verified licenses and provenance", () => {
   assert.deepEqual(python.source, { kind: "bundled", path: "skills/python-fastapi" });
   assert.equal(python.license, "Apache-2.0");
   assert.deepEqual(python.compatibleAgents, ["opencode", "codex"]);
+  const craftAssets = findSkillEntry("craft-assets");
+  assert.ok(craftAssets);
+  assert.deepEqual(craftAssets.source, { kind: "bundled", path: "skills/craft-assets" });
+  assert.equal(craftAssets.license, "Apache-2.0");
+  assert.deepEqual(craftAssets.compatibleAgents, ["opencode", "codex"]);
+  assert.deepEqual(craftAssets.stackTags, ["frontend", "assets", "motion", "image"]);
+  assert.deepEqual(
+    craftAssets.dependencies.map((item) => [item.name, item.required]),
+    [
+      ["npx", false],
+      ["ffmpeg", false],
+      ["photocraft-cli", false]
+    ]
+  );
 });
 
 test("skill catalog encodes agent compatibility and dependencies", () => {
