@@ -42,7 +42,11 @@ export function candidateClis({ explicit, env = {}, platform = process.platform,
   if (explicit) candidates.push(explicit);
   if (env.PHOTOCRAFT_CLI) candidates.push(env.PHOTOCRAFT_CLI);
   if (platform === "win32") {
-    if (env.LOCALAPPDATA) candidates.push(path.join(env.LOCALAPPDATA, "Programs", "photocraft", "photocraft-cli.exe"));
+    if (env.LOCALAPPDATA) {
+      // The .msi installs per user here; the portable .zip keeps its own layout.
+      candidates.push(path.join(env.LOCALAPPDATA, "Programs", "ArtCraft", "PhotoCraft", "photocraft-cli.exe"));
+      candidates.push(path.join(env.LOCALAPPDATA, "Programs", "photocraft", "photocraft-cli.exe"));
+    }
     candidates.push("photocraft-cli.exe");
   }
   candidates.push("photocraft-cli");

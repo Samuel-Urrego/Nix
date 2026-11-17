@@ -47,8 +47,12 @@ test("the resolver finds a per-user Windows install without PATH changes", async
     platform: "win32",
     home: "C:\\Users\\someone"
   });
+  const local = path.join("C:\\Users\\someone\\AppData\\Local", "Programs");
   assert.equal(candidates[0], "C:\\custom\\cli.exe");
-  assert.ok(candidates.includes(path.join("C:\\Users\\someone\\AppData\\Local", "Programs", "photocraft", "photocraft-cli.exe")));
+  assert.deepEqual(candidates.slice(1, 3), [
+    path.join(local, "ArtCraft", "PhotoCraft", "photocraft-cli.exe"),
+    path.join(local, "photocraft", "photocraft-cli.exe")
+  ]);
 });
 
 test("a recipe with a BOM or no steps is refused before any edit runs", async () => {
