@@ -1,0 +1,6 @@
+{
+  "actions": [
+    { "command": "image.adjustments.vibrance", "params": { "vibrance": 25, "saturation": 5 } },
+    { "command": "filter.sharpen.unsharpMask", "params": { "amount": 120, "radius": 1.4, "threshold": 2 } }
+  ]
+}

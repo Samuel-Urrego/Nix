@@ -1,0 +1,7 @@
+{
+  "actions": [
+    { "command": "image.imageSize", "params": { "width": 1600, "height": 1600, "units": "px" } },
+    { "command": "image.adjustments.vibrance", "params": { "vibrance": 15 } },
+    { "command": "filter.sharpen.unsharpMask", "params": { "amount": 90, "radius": 0.8, "threshold": 1 } }
+  ]
+}

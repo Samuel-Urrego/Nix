@@ -37,10 +37,25 @@ Do not use it for editing a video timeline with audio (that is FilmCraft's job, 
 
 1. **Classify** the asset with the decision gates and state the track and the export target in one line.
 2. **Author the recipe** in a directory the project owns: Hyperframes composition for `motion`, `actions.json` for `image`. Keep inputs beside the recipe.
-3. **Probe the backend** before promising anything: `npx hyperframes --version` for motion, `photocraft-cli --help` for image, plus Chrome and FFmpeg only for the render stages. Report missing pieces with remediation and stop.
-4. **Validate** before export: `npx hyperframes lint <dir>` for motion; for image, confirm every command id and parameter against the CLI's own help output rather than guessing.
+3. **Probe the backend** before promising anything: `npx hyperframes --version` for motion, `photocraft-cli --help` for image, plus FFmpeg and FFprobe only for the render stages. Report missing pieces with remediation and stop.
+4. **Validate** before export: `npx hyperframes lint <dir>` for motion; for image, confirm every command id and parameter against the CLI's own registry rather than guessing.
 5. **Export**, then **verify**: list each output, check size, format, and dimensions, and record recipe hash plus tool versions in `assets.manifest.json`.
 6. **Report** the track, the exported paths, the verification evidence, and what stays unverified.
+
+## Image Drop Folder
+
+For the image track, one command owns the whole loop, and it is the only way to export:
+
+```bash
+node <skill-dir>/scripts/craft-image.mjs --doctor
+node <skill-dir>/scripts/craft-image.mjs --in ./assets/inbox --recipe ./assets/recipes/clean-up.json
+```
+
+- `./assets/inbox/` is where the user drops images; the runner scans it, applies the recipe, and writes to `./assets/out/` with `manifest.json`.
+- Recipes ship in `<skill-dir>/assets/recipes/` (`clean-up`, `cinematic-grade`, `web-ready`). Copy one into the project and edit it there; never edit the shipped copy in place.
+- The runner refuses an empty recipe, a BOM, an empty inbox, and `--out` equal to `--in`. Those are the four ways an export silently does nothing.
+- It resolves the CLI from `--cli`, then `PHOTOCRAFT_CLI`, then `PATH`, then the per-user install, so a Windows portable install needs no PATH change.
+- Exit code 0 means every output was verified; 1 means a step failed or an output was missing, empty, or not an image. Report the exit code and the manifest, never just "done".
 
 ## Output Contract
 

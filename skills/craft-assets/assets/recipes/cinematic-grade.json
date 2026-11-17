@@ -1,0 +1,10 @@
+{
+  "actions": [
+    {
+      "command": "image.adjustments.curves",
+      "params": { "points": [[0, 0], [64, 52], [192, 208], [255, 255]] }
+    },
+    { "command": "image.adjustments.vibrance", "params": { "vibrance": -10, "saturation": -5 } },
+    { "command": "filter.sharpen.unsharpMask", "params": { "amount": 60, "radius": 2, "threshold": 4 } }
+  ]
+}
