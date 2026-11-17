@@ -51,6 +51,19 @@ node <skill-dir>/scripts/craft-image.mjs --doctor
 node <skill-dir>/scripts/craft-image.mjs --in ./assets/inbox --recipe ./assets/recipes/clean-up.json
 ```
 
+## Motion Runner
+
+For the motion track, the same shape: gate, render, verify.
+
+```bash
+node <skill-dir>/scripts/craft-motion.mjs --doctor
+node <skill-dir>/scripts/craft-motion.mjs --composition ./assets/motion/hero --out ./assets/out/hero.webm
+```
+
+- It refuses to render past a failing `check`, then reads the encoded file back with `ffprobe` and fails when the duration disagrees with the composition's `data-duration`.
+- A shipped example lives in `<skill-dir>/assets/compositions/hero-fade/`; copy it into the project before editing.
+- The `.webm` extension does not decide the codec. Report the container and codec you measured, never the name you asked for.
+
 - `./assets/inbox/` is where the user drops images; the runner scans it, applies the recipe, and writes to `./assets/out/` with `manifest.json`.
 - Recipes ship in `<skill-dir>/assets/recipes/` (`clean-up`, `cinematic-grade`, `web-ready`). Copy one into the project and edit it there; never edit the shipped copy in place.
 - The runner refuses an empty recipe, a BOM, an empty inbox, and `--out` equal to `--in`. Those are the four ways an export silently does nothing.
