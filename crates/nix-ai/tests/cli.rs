@@ -1073,3 +1073,88 @@ fn security_scan_cli_reports_findings_and_clean_exit_codes() {
     assert_eq!(parsed["errorCount"], serde_json::json!(2));
     assert_eq!(parsed["warningCount"], serde_json::json!(1));
 }
+
+#[test]
+fn status_commands_emit_json_for_host_panels() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+
+    let doctor = fixture.run(&["doctor", &root, "--json"]);
+    assert_eq!(doctor.code, 0, "stderr: {}", doctor.stderr);
+    let doctor_json: serde_json::Value = serde_json::from_str(&doctor.stdout).unwrap();
+    assert_eq!(doctor_json["name"], serde_json::json!("Nix"));
+    assert_eq!(doctor_json["status"], serde_json::json!("bootstrap-ready"));
+    assert_eq!(
+        doctor_json["compatibility"]["stackStateSchema"],
+        serde_json::json!(1)
+    );
+    assert_eq!(doctor_json["phoenix"]["present"], serde_json::json!(false));
+
+    let hooks = fixture.run(&["security:hooks", "--action=status", &root, "--json"]);
+    assert_eq!(hooks.code, 0, "stderr: {}", hooks.stderr);
+    let hooks_json: serde_json::Value = serde_json::from_str(&hooks.stdout).unwrap();
+    assert_eq!(hooks_json["enabled"], serde_json::json!(false));
+    assert_eq!(hooks_json["codexEnabled"], serde_json::json!(false));
+    assert_eq!(hooks_json["opencodeEnabled"], serde_json::json!(false));
+
+    let workflows = fixture.run(&["workflow:status", &root, "--json"]);
+    assert_eq!(workflows.code, 0, "stderr: {}", workflows.stderr);
+    let workflows_json: serde_json::Value = serde_json::from_str(&workflows.stdout).unwrap();
+    assert_eq!(workflows_json["sdd"], serde_json::json!(false));
+    assert_eq!(workflows_json["tdd"], serde_json::json!(false));
+    assert_eq!(workflows_json["active"], serde_json::json!([]));
+
+    let configure = fixture.run(&["workflow:configure", "--sdd=on", "--tdd=on", "--yes"]);
+    assert_eq!(configure.code, 0, "stderr: {}", configure.stderr);
+    let configured = fixture.run(&["workflow:status", &root, "--json"]);
+    let configured_json: serde_json::Value = serde_json::from_str(&configured.stdout).unwrap();
+    assert_eq!(configured_json["sdd"], serde_json::json!(true));
+    assert_eq!(configured_json["tdd"], serde_json::json!(true));
+
+    let profiles = fixture.run(&["skill:profiles", "--json"]);
+    assert_eq!(profiles.code, 0, "stderr: {}", profiles.stderr);
+    let profiles_json: serde_json::Value = serde_json::from_str(&profiles.stdout).unwrap();
+    let profile_ids: Vec<&str> = profiles_json["profiles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(profile_ids, vec!["stack", "workflow", "phoenix"]);
+    assert!(profiles_json["profiles"][0]["skillIds"].is_array());
+
+    let mcp_catalog = fixture.run(&["mcp:list", "--json"]);
+    assert_eq!(mcp_catalog.code, 0, "stderr: {}", mcp_catalog.stderr);
+    let mcp_catalog_json: serde_json::Value = serde_json::from_str(&mcp_catalog.stdout).unwrap();
+    assert!(mcp_catalog_json["mcps"].as_array().unwrap().len() >= 5);
+
+    let agent_catalog = fixture.run(&["agent:list", "--json"]);
+    assert_eq!(agent_catalog.code, 0, "stderr: {}", agent_catalog.stderr);
+    let agent_catalog_json: serde_json::Value =
+        serde_json::from_str(&agent_catalog.stdout).unwrap();
+    let first_agent = &agent_catalog_json["agents"][0];
+    assert_eq!(first_agent["id"], serde_json::json!("nix"));
+    assert!(first_agent.get("instructions").is_none());
+    assert!(first_agent["supportedAgents"].is_array());
+
+    let skill_catalog = fixture.run(&["skill:list", "--json"]);
+    assert_eq!(skill_catalog.code, 0, "stderr: {}", skill_catalog.stderr);
+    let skill_catalog_json: serde_json::Value =
+        serde_json::from_str(&skill_catalog.stdout).unwrap();
+    assert!(skill_catalog_json["skills"].as_array().unwrap().len() >= 40);
+
+    for (command, field) in [
+        ("skill:status", "skills"),
+        ("agent:status", "agents"),
+        ("mcp:status", "mcps"),
+    ] {
+        let output = fixture.run(&[command, &root, "--json"]);
+        assert_eq!(output.code, 0, "stderr for {command}: {}", output.stderr);
+        let parsed: serde_json::Value = serde_json::from_str(&output.stdout).unwrap();
+        let items = parsed[field].as_array().unwrap();
+        assert!(!items.is_empty(), "expected items for {command}");
+        assert!(items[0].get("id").is_some());
+        assert!(items[0].get("agent").is_some());
+        assert!(items[0].get("state").is_some());
+    }
+}

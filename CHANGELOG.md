@@ -13,6 +13,7 @@
 - Managed review/engineering roles: `explore`, `worker`, `verify`, `review-lens`, `review-refuter`, `review-validator`, `judgment-judge`.
 - Unified safety diagnostics: `evaluate_sensitive_path`, `security:scan --root=. [--json]`, redacted secret findings, dangerous-command, wildcard shell-allow and unpinned-package rules.
 - Docs: `agents/phoenix-host.md`, `agents/review-transactions.md`, updated README/installation/release/support matrix/catalog docs.
+- Machine-readable `--json` output for `doctor`, `skill:status`, `skill:list`, `skill:profiles`, `agent:status`, `agent:list`, `mcp:status`, `mcp:list`, `workflow:status` and `security:hooks --action=status`, so a host UI such as Phoenix can render and manage the stack without parsing text.
 
 ### Changed
 

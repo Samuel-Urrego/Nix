@@ -87,14 +87,14 @@ pub fn run(args: &[String], env: &Environment) -> Result<i32> {
         "workflow:commands" => print_workflow_commands(tail, env),
         "workflow:command" => run_workflow_command_cli(tail, env),
         "workflow:install-commands" => install_workflow_commands(tail, env),
-        "mcp:list" => print_mcp_catalog(),
+        "mcp:list" => print_mcp_catalog(tail),
         "mcp:status" => print_mcp_status(tail, env),
         "mcp:preview" => preview_mcp_command(tail, env),
         "mcp:install" => install_mcp_command(tail, env),
         "mcp:update" => update_mcp_command(tail, env),
         "mcp:remove" => remove_mcp_command(tail, env),
-        "skill:list" => print_skill_catalog(env),
-        "skill:profiles" => print_skill_profiles(),
+        "skill:list" => print_skill_catalog(env, tail),
+        "skill:profiles" => print_skill_profiles(tail),
         "skill:profile" => apply_skill_profile(tail, env),
         "skill:status" => print_skill_status(tail, env),
         "skill:preview" => preview_skill_command(tail, env),
@@ -102,7 +102,7 @@ pub fn run(args: &[String], env: &Environment) -> Result<i32> {
         "skill:adopt" => adopt_skill_command(tail, env),
         "skill:update" => update_skill_command(tail, env),
         "skill:remove" => remove_skill_command(tail, env),
-        "agent:list" => print_agent_catalog(),
+        "agent:list" => print_agent_catalog(tail),
         "agent:status" => print_agent_status(tail, env),
         "agent:preview" => preview_specialist_agent_command(tail, env),
         "agent:install" => install_specialist_agent_command(tail, env),
@@ -235,7 +235,8 @@ fn print_doctor(args: &[String], env: &Environment) -> Result<i32> {
     let root = resolve_root_from_args(args);
     let loaded = load_nix_config(&root, env)?;
     let reviewers_loaded = load_reviewers(env, &root)?;
-    let stack_state_status = match load_stack_state(&env.stack_state_path()) {
+    let stack_state = load_stack_state(&env.stack_state_path());
+    let stack_state_status = match &stack_state {
         Ok(state) => format!(
             "valid (schema {}, {} selected)",
             state.schema_version,
@@ -244,6 +245,55 @@ fn print_doctor(args: &[String], env: &Environment) -> Result<i32> {
         Err(error) => format!("invalid ({error})"),
     };
     let metadata = project_metadata();
+    let phoenix = detect_phoenix(&root, env);
+    if has_flag(args, "--json") {
+        let compatibility = ReleaseCompatibility::current();
+        let stack_preferences = match &stack_state {
+            Ok(state) => serde_json::json!({
+                "valid": true,
+                "schemaVersion": state.schema_version,
+                "selected": state.selected_components.len(),
+                "path": env.stack_state_path().to_string_lossy(),
+            }),
+            Err(error) => serde_json::json!({
+                "valid": false,
+                "error": error.to_string(),
+                "path": env.stack_state_path().to_string_lossy(),
+            }),
+        };
+        let workflows = match &stack_state {
+            Ok(state) => serde_json::json!({
+                "sdd": state.workflows.sdd,
+                "tdd": state.workflows.tdd,
+            }),
+            Err(_) => serde_json::Value::Null,
+        };
+        let report = serde_json::json!({
+            "name": metadata.name,
+            "version": metadata.version,
+            "runtime": metadata.runtime,
+            "packageManager": metadata.package_manager,
+            "projectRoot": root.to_string_lossy(),
+            "nixHome": env.nix_home().to_string_lossy(),
+            "builtinReviewers": builtin_reviewers().len(),
+            "loadedReviewers": reviewers_loaded.reviewers.len(),
+            "stackDomains": stack_inventory().len(),
+            "configSource": loaded.source,
+            "compatibility": {
+                "stackStateSchema": compatibility.stack_state_schema,
+                "configFile": compatibility.config_file,
+                "runtime": compatibility.runtime,
+            },
+            "stackPreferences": stack_preferences,
+            "workflows": workflows,
+            "reviewerSources": reviewers_loaded.sources,
+            "defaultArchitecture": loaded.config.default_architecture,
+            "phoenix": serde_json::from_str::<serde_json::Value>(&phoenix_status_json(&phoenix)?)?,
+            "status": "bootstrap-ready",
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("{} doctor", metadata.name);
     println!();
     println!("Project context: {}", root.display());
@@ -266,7 +316,7 @@ fn print_doctor(args: &[String], env: &Environment) -> Result<i32> {
         "Stack preferences path: {}",
         env.stack_state_path().display()
     );
-    match load_stack_state(&env.stack_state_path()) {
+    match &stack_state {
         Ok(state) => println!(
             "Workflows: SDD {}, TDD {}",
             if state.workflows.sdd {
@@ -287,7 +337,6 @@ fn print_doctor(args: &[String], env: &Environment) -> Result<i32> {
         "Default architecture: {}",
         loaded.config.default_architecture
     );
-    let phoenix = detect_phoenix(&root, env);
     for line in phoenix.doctor_lines() {
         println!("{line}");
     }
@@ -540,6 +589,18 @@ fn manage_security_hooks(args: &[String], env: &Environment) -> Result<i32> {
     let installer = SecurityHooksInstaller::new(env.clone());
     if action == "status" {
         let status = installer.status(&root);
+        if has_flag(args, "--json") {
+            let report = serde_json::json!({
+                "root": root.to_string_lossy(),
+                "nixHome": env.nix_home().to_string_lossy(),
+                "enabled": status.enabled,
+                "codexEnabled": status.codex_enabled,
+                "opencodeEnabled": status.opencode_enabled,
+                "shells": ["PowerShell", "cmd.exe", "Git Bash/MSYS"],
+            });
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            return Ok(0);
+        }
         println!("Scope: global");
         println!("Project context: {}", root.display());
         println!("Nix home: {}", env.nix_home().display());
@@ -674,6 +735,16 @@ fn print_workflow_status(args: &[String], env: &Environment) -> Result<i32> {
         .iter()
         .filter(|record| record.status == WorkflowStatus::Active)
         .collect();
+    if has_flag(args, "--json") {
+        let report = serde_json::json!({
+            "root": root.to_string_lossy(),
+            "sdd": state.workflows.sdd,
+            "tdd": state.workflows.tdd,
+            "active": active,
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("Workflow settings");
     println!(
         "SDD: {}",
@@ -983,7 +1054,12 @@ fn print_workflow_record(record: &WorkflowRecord) {
     }
 }
 
-fn print_mcp_catalog() -> Result<i32> {
+fn print_mcp_catalog(args: &[String]) -> Result<i32> {
+    if has_flag(args, "--json") {
+        let report = serde_json::json!({ "mcps": mcp_catalog() });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("MCP catalog");
     println!();
     for entry in mcp_catalog() {
@@ -1030,6 +1106,27 @@ fn print_mcp_catalog() -> Result<i32> {
 fn print_mcp_status(args: &[String], env: &Environment) -> Result<i32> {
     let root = resolve_root_from_args(args);
     let statuses = get_mcp_status(env, &root)?;
+    if has_flag(args, "--json") {
+        let items: Vec<serde_json::Value> = statuses
+            .iter()
+            .map(|status| {
+                serde_json::json!({
+                    "id": status.id,
+                    "agent": status.agent,
+                    "state": status.state.as_str(),
+                    "detail": status.detail,
+                })
+            })
+            .collect();
+        let report = serde_json::json!({
+            "root": root.to_string_lossy(),
+            "nixHome": env.nix_home().to_string_lossy(),
+            "scope": "global",
+            "mcps": items,
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("MCP status");
     println!("Project context: {}", root.display());
     println!("Nix home: {}", env.nix_home().display());
@@ -1148,7 +1245,12 @@ fn remove_mcp_command(args: &[String], env: &Environment) -> Result<i32> {
     Ok(0)
 }
 
-fn print_skill_catalog(env: &Environment) -> Result<i32> {
+fn print_skill_catalog(env: &Environment, args: &[String]) -> Result<i32> {
+    if has_flag(args, "--json") {
+        let report = serde_json::json!({ "skills": nix_core::skills::skill_catalog() });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("Skill catalog");
     println!();
     for entry in nix_core::skills::skill_catalog() {
@@ -1207,6 +1309,27 @@ fn print_skill_catalog(env: &Environment) -> Result<i32> {
 fn print_skill_status(args: &[String], env: &Environment) -> Result<i32> {
     let root = resolve_root_from_args(args);
     let statuses = get_skill_status(env, &root, &SkillInstallerOptions::default())?;
+    if has_flag(args, "--json") {
+        let items: Vec<serde_json::Value> = statuses
+            .iter()
+            .map(|status| {
+                serde_json::json!({
+                    "id": status.id,
+                    "agent": status.agent,
+                    "state": status.state.as_str(),
+                    "detail": status.detail,
+                })
+            })
+            .collect();
+        let report = serde_json::json!({
+            "root": root.to_string_lossy(),
+            "nixHome": env.nix_home().to_string_lossy(),
+            "scope": "global",
+            "skills": items,
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("Skill status");
     println!("Project context: {}", root.display());
     println!("Nix home: {}", env.nix_home().display());
@@ -1332,8 +1455,28 @@ fn read_specialist_target(args: &[String]) -> Result<Agent> {
     }
 }
 
-fn print_agent_catalog() -> Result<i32> {
+fn print_agent_catalog(args: &[String]) -> Result<i32> {
     let catalog = specialist_agent_catalog();
+    if has_flag(args, "--json") {
+        let items: Vec<serde_json::Value> = catalog
+            .iter()
+            .map(|item| {
+                serde_json::json!({
+                    "id": item.id,
+                    "name": item.name,
+                    "description": item.description,
+                    "version": item.version,
+                    "supportedAgents": item.supported_agents,
+                    "source": item.source,
+                    "ownership": item.ownership,
+                    "mode": item.mode,
+                })
+            })
+            .collect();
+        let report = serde_json::json!({ "agents": items });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     if catalog.is_empty() {
         println!("No specialist agents are in the Nix catalog yet.");
         return Ok(0);
@@ -1358,6 +1501,25 @@ fn print_agent_status(args: &[String], env: &Environment) -> Result<i32> {
     let root = resolve_root_from_args(args);
     let options = AgentInstallerOptions::default();
     let status = get_specialist_agent_status(env, &root, &options)?;
+    if has_flag(args, "--json") {
+        let items: Vec<serde_json::Value> = status
+            .iter()
+            .map(|item| {
+                serde_json::json!({
+                    "id": item.id,
+                    "agent": item.agent,
+                    "state": item.state.as_str(),
+                    "detail": item.detail,
+                })
+            })
+            .collect();
+        let report = serde_json::json!({
+            "root": root.to_string_lossy(),
+            "agents": items,
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     if status.is_empty() {
         println!("No specialist agents are in the Nix catalog yet.");
         return Ok(0);
@@ -1568,7 +1730,23 @@ fn print_skill_plan(id: &str, agent: Agent, plan: &nix_core::skills::SkillPlan) 
     }
 }
 
-fn print_skill_profiles() -> Result<i32> {
+fn print_skill_profiles(args: &[String]) -> Result<i32> {
+    if has_flag(args, "--json") {
+        let profiles: Vec<serde_json::Value> = skill_profiles()
+            .iter()
+            .map(|profile| {
+                serde_json::json!({
+                    "id": profile.id,
+                    "name": profile.name,
+                    "description": profile.description,
+                    "skillIds": profile.skill_ids,
+                })
+            })
+            .collect();
+        let report = serde_json::json!({ "profiles": profiles });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(0);
+    }
     println!("Skill profiles");
     println!();
     for profile in skill_profiles() {
@@ -1670,7 +1848,9 @@ fn print_help(env: &Environment) {
     println!("Nix AI CLI");
     println!();
     println!("Commands:");
-    println!("  doctor           Show bootstrap status and read-only Phoenix host detection");
+    println!(
+        "  doctor           Show bootstrap status and read-only Phoenix host detection (--json)"
+    );
     println!("  phoenix:status   Report Phoenix workspace and phoenix-* MCP detection (--root=., --json)");
     println!("  version          Print the CLI version (also --version or -v)");
     println!("  upgrade          Update the AI stack through the configured updater command");
@@ -1709,14 +1889,14 @@ fn print_help(env: &Environment) {
     );
     println!("  security:hooks   Preview/status/install/uninstall global security hooks");
     println!(
-        "                   --action=preview|status|install|uninstall --root=<project> [--yes]"
+        "                   --action=preview|status|install|uninstall --root=<project> [--json] [--yes]"
     );
     println!("                   Supports Codex and OpenCode V1/V2 on PowerShell, cmd.exe, and Git Bash/MSYS.");
     println!("  security:scan    Static diagnostics for prompts, hooks, MCP/permission configs and secret-like values");
     println!("                   --root=<project> [--json]");
     println!("  workflow:configure  Enable or disable SDD/TDD settings independently");
     println!("                   --sdd=on|off --tdd=on|off --yes");
-    println!("  workflow:status  Show workflow settings and active project workflows");
+    println!("  workflow:status  Show workflow settings and active project workflows (--root=<project> [--json])");
     println!("  workflow:start   Start an enabled workflow (--kind=sdd|tdd --title=\"...\" --yes)");
     println!("  workflow:advance Record evidence for the current step (--id=<id> --evidence=\"...\" --yes)");
     println!("  workflow:skip    Skip TDD RED with a reason (--id=<id> --reason=\"...\" --yes)");
@@ -1729,16 +1909,20 @@ fn print_help(env: &Environment) {
         "  workflow:install-commands  Install/remove global OpenCode commands or Codex skills"
     );
     println!("                   --agent=opencode|codex --root=<project> [--remove] --yes");
-    println!("  mcp:list         List optional global MCP integrations");
-    println!("  mcp:status       Diagnose global MCP entries per agent (--root=<project>)");
+    println!("  mcp:list         List optional global MCP integrations (--json)");
+    println!(
+        "  mcp:status       Diagnose global MCP entries per agent (--root=<project> [--json])"
+    );
     println!("  mcp:preview      Preview one integration (--id=<id> --agent=opencode|codex --root=<project>)");
     println!("  mcp:install      Install/update one integration (same flags, --yes)");
     println!("  mcp:update       Restore the catalog spec for a modified managed entry (same flags, --yes)");
     println!("  mcp:remove       Remove only the Nix-managed entry (same flags, --yes)");
-    println!("  skill:list       List requested skills with provenance and dependencies");
-    println!("  skill:profiles   List curated skill profiles (stack, workflow, phoenix)");
+    println!("  skill:list       List requested skills with provenance and dependencies (--json)");
+    println!("  skill:profiles   List curated skill profiles (stack, workflow, phoenix) (--json)");
     println!("  skill:profile    Preview/install a curated profile (--name --agent --root [--preview] --yes)");
-    println!("  skill:status     Diagnose global skill installs per agent (--root=<project>)");
+    println!(
+        "  skill:status     Diagnose global skill installs per agent (--root=<project> [--json])"
+    );
     println!(
         "  skill:preview    Preview a skill (--id=<id> --agent=opencode|codex --root=<project>)"
     );
@@ -1750,8 +1934,8 @@ fn print_help(env: &Environment) {
     println!("  skill:remove     Remove only the Nix-managed skill (same flags, --yes)");
     println!("  skill:new        Scaffold a skill (--id=<id> [--scope=global|project] [--agent=opencode|codex] [--root=<project>])");
     println!("  agent:new        Scaffold a project agent (--id=<id> [--target=opencode|codex] [--root=<project>])");
-    println!("  agent:list       List Nix-managed global specialist agents");
-    println!("  agent:status     Show specialist-agent install state per supported target");
+    println!("  agent:list       List Nix-managed global specialist agents (--json)");
+    println!("  agent:status     Show specialist-agent install state per supported target (--root=<project> [--json])");
     println!("  agent:preview    Preview one target (--id=<id> --agent=opencode|codex)");
     println!("  agent:install    Install one managed specialist agent (same flags, --yes)");
     println!("  agent:update     Restore a verified Nix-owned agent with a recovery copy (same flags, --yes)");
