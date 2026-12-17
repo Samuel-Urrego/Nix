@@ -235,6 +235,28 @@ pub fn skill_catalog() -> Vec<SkillCatalogEntry> {
             &["frontend", "accessibility", "review"],
         ),
         entry(
+            "agent-browser",
+            "Agent Browser",
+            "Browse, read and operate web pages with accessibility snapshots and refs through the pinned agent-browser CLI or core MCP tools.",
+            bundled("skills/agent-browser"),
+            "MIT",
+            "1.0.0",
+            vec![
+                optional(
+                    "runtime",
+                    "node",
+                    "Node.js 22 or newer for the pinned agent-browser package",
+                ),
+                optional("command", "npx", "npx to download and run agent-browser@0.45.1"),
+                optional(
+                    "network",
+                    "chrome",
+                    "Chrome for Testing or a system Chrome for open/snapshot/click (read works without a browser)",
+                ),
+            ],
+            &["frontend", "browser", "automation", "mcp", "testing"],
+        ),
+        entry(
             "phoenix",
             "Phoenix Host",
             "Operate inside Phoenix: use phoenix-tasks and phoenix-debug MCPs, respect host ownership, route UI panels and understand the current Phoenix surface and limits.",

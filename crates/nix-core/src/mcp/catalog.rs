@@ -121,6 +121,29 @@ pub fn mcp_catalog() -> Vec<McpCatalogEntry> {
             "Removes only the Nix-managed server entry; unrelated MCP servers and settings are preserved.",
         ),
         entry(
+            "agent-browser",
+            "Agent Browser MCP",
+            "Browser automation for agents through accessibility-tree snapshots, refs, HTTP reads and isolated sessions.",
+            "first-run",
+            vec![
+                McpPrerequisite::Command {
+                    name: "node".to_string(),
+                    description: "Node.js 22 or newer is required by agent-browser".to_string(),
+                    version_range: Some(">=22.0.0".to_string()),
+                    version_args: Some(vec!["--version".to_string()]),
+                },
+                McpPrerequisite::Command {
+                    name: "npx".to_string(),
+                    description: "npx downloads and launches the pinned agent-browser package".to_string(),
+                    version_range: None,
+                    version_args: None,
+                },
+            ],
+            "No credentials are required. The pinned package and optional Chrome for Testing are downloaded on first use; read (HTTP) needs no browser.",
+            McpLocalServer::local(&["npx", "-y", "agent-browser@0.45.1", "mcp", "--tools", "core"]),
+            "Removes only the Nix-managed server entry; browser profiles, sessions and state under ~/.agent-browser are preserved.",
+        ),
+        entry(
             "codegraph",
             "CodeGraph MCP",
             "Code relationship navigation, call graphs, and impact analysis for the project.",

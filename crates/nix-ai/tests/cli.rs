@@ -191,9 +191,10 @@ fn skill_cli_lists_previews_installs_from_source_and_removes() {
     let list = fixture.run(&["skill:list"]);
     assert_eq!(list.code, 0);
     assert!(list.stdout.contains("- brag — Brag"));
+    assert!(list.stdout.contains("- agent-browser — Agent Browser"));
     assert_eq!(
         list.stdout.matches("\n- ").count() + list.stdout.starts_with("- ") as usize,
-        42
+        43
     );
     assert!(list.stdout.contains(
         "https://github.com/latent-spaces/brag@069432cac935ed1895859df201c31436c07fb74e"
@@ -273,10 +274,11 @@ fn mcp_cli_lists_previews_requires_confirmation_and_prerequisites() {
     let list = fixture.run(&["mcp:list"]);
     assert_eq!(list.code, 0);
     assert!(list.stdout.contains("- playwright — Playwright MCP"));
+    assert!(list.stdout.contains("- agent-browser — Agent Browser MCP"));
     assert!(list.stdout.contains("credentials: none required"));
     assert_eq!(
         list.stdout.matches("\n- ").count() + list.stdout.starts_with("- ") as usize,
-        5
+        6
     );
 
     let preview = fixture.run(&["mcp:preview", "--id=playwright", "--agent=opencode", &root]);
@@ -1126,7 +1128,24 @@ fn status_commands_emit_json_for_host_panels() {
     let mcp_catalog = fixture.run(&["mcp:list", "--json"]);
     assert_eq!(mcp_catalog.code, 0, "stderr: {}", mcp_catalog.stderr);
     let mcp_catalog_json: serde_json::Value = serde_json::from_str(&mcp_catalog.stdout).unwrap();
-    assert!(mcp_catalog_json["mcps"].as_array().unwrap().len() >= 5);
+    let mcps = mcp_catalog_json["mcps"].as_array().unwrap();
+    assert!(mcps.len() >= 6);
+    let browser = mcps
+        .iter()
+        .find(|entry| entry["id"] == serde_json::json!("agent-browser"))
+        .expect("agent-browser in mcp:list --json");
+    assert_eq!(
+        browser["server"]["command"],
+        serde_json::json!([
+            "npx",
+            "-y",
+            "agent-browser@0.45.1",
+            "mcp",
+            "--tools",
+            "core"
+        ])
+    );
+    assert_eq!(browser["networkAccess"], serde_json::json!("first-run"));
 
     let agent_catalog = fixture.run(&["agent:list", "--json"]);
     assert_eq!(agent_catalog.code, 0, "stderr: {}", agent_catalog.stderr);
@@ -1141,7 +1160,17 @@ fn status_commands_emit_json_for_host_panels() {
     assert_eq!(skill_catalog.code, 0, "stderr: {}", skill_catalog.stderr);
     let skill_catalog_json: serde_json::Value =
         serde_json::from_str(&skill_catalog.stdout).unwrap();
-    assert!(skill_catalog_json["skills"].as_array().unwrap().len() >= 40);
+    let skills = skill_catalog_json["skills"].as_array().unwrap();
+    assert!(skills.len() >= 43);
+    let browser_skill = skills
+        .iter()
+        .find(|entry| entry["id"] == serde_json::json!("agent-browser"))
+        .expect("agent-browser in skill:list --json");
+    assert_eq!(browser_skill["license"], serde_json::json!("MIT"));
+    assert_eq!(
+        browser_skill["source"]["kind"],
+        serde_json::json!("bundled")
+    );
 
     for (command, field) in [
         ("skill:status", "skills"),

@@ -16,9 +16,16 @@ use support::{create_fake_command, test_context};
 #[test]
 fn mcp_catalog_declares_independent_global_integrations() {
     let catalog = mcp_catalog();
-    assert_eq!(catalog.len(), 5);
+    assert_eq!(catalog.len(), 6);
     let ids: Vec<&str> = catalog.iter().map(|entry| entry.id.as_str()).collect();
-    for id in ["playwright", "codegraph", "engram", "rea", "context7"] {
+    for id in [
+        "playwright",
+        "agent-browser",
+        "codegraph",
+        "engram",
+        "rea",
+        "context7",
+    ] {
         assert!(ids.contains(&id), "missing {id}");
     }
     for entry in &catalog {
@@ -34,6 +41,73 @@ fn mcp_catalog_declares_independent_global_integrations() {
     let engram = find_mcp_entry("engram").unwrap();
     assert_eq!(engram.network_access, "none");
     assert!(engram.removal.contains("data store is never deleted"));
+
+    let browser = find_mcp_entry("agent-browser").unwrap();
+    assert_eq!(browser.name, "Agent Browser MCP");
+    assert_eq!(browser.network_access, "first-run");
+    assert_eq!(
+        browser.server.command,
+        vec![
+            "npx",
+            "-y",
+            "agent-browser@0.45.1",
+            "mcp",
+            "--tools",
+            "core",
+        ]
+    );
+    assert!(browser
+        .server
+        .command
+        .iter()
+        .all(|part| !part.contains("@latest")));
+    assert!(browser.prerequisites.iter().any(|prereq| matches!(
+        prereq,
+        nix_core::mcp::McpPrerequisite::Command { name, version_range: Some(range), .. }
+            if name == "node" && range == ">=22.0.0"
+    )));
+    assert!(browser.removal.contains("~/.agent-browser"));
+}
+
+#[test]
+fn agent_browser_mcp_checks_prerequisites_installs_pinned_and_removes() {
+    let mut ctx = test_context();
+    let blocked = preview_mcp(&ctx.env, &ctx.root, "agent-browser", Agent::OpenCode).unwrap();
+    assert_eq!(blocked.action, McpPlanAction::Install);
+    assert!(!blocked.prerequisites.satisfied);
+    assert!(blocked
+        .prerequisites
+        .missing
+        .iter()
+        .any(|item| item.contains("Node.js 22")));
+
+    create_fake_command(&mut ctx.env, "node", "v22.13.0");
+    create_fake_command(&mut ctx.env, "npx", "10.0.0");
+    let plan = preview_mcp(&ctx.env, &ctx.root, "agent-browser", Agent::OpenCode).unwrap();
+    assert_eq!(plan.action, McpPlanAction::Install);
+    assert!(plan.prerequisites.satisfied);
+
+    let installed = install_mcp(&ctx.env, &ctx.root, "agent-browser", Agent::OpenCode).unwrap();
+    assert_eq!(installed.action, "installed");
+    let adapter = create_open_code_mcp_adapter(ctx.env.clone());
+    let stored = adapter.read_server("agent-browser").unwrap().unwrap();
+    assert_eq!(stored["command"][0], json!("npx"));
+    assert_eq!(stored["command"][2], json!("agent-browser@0.45.1"));
+    assert_eq!(stored["command"][3], json!("mcp"));
+    assert_eq!(stored["command"][4], json!("--tools"));
+    assert_eq!(stored["command"][5], json!("core"));
+    let statuses = get_mcp_status(&ctx.env, &ctx.root).unwrap();
+    assert_eq!(
+        statuses
+            .iter()
+            .find(|item| item.id == "agent-browser" && item.agent == Agent::OpenCode)
+            .unwrap()
+            .state,
+        McpInstallState::Current
+    );
+
+    remove_mcp(&ctx.env, &ctx.root, "agent-browser", Agent::OpenCode).unwrap();
+    assert!(adapter.read_server("agent-browser").unwrap().is_none());
 }
 
 #[test]

@@ -14,11 +14,12 @@
 - Unified safety diagnostics: `evaluate_sensitive_path`, `security:scan --root=. [--json]`, redacted secret findings, dangerous-command, wildcard shell-allow and unpinned-package rules.
 - Docs: `agents/phoenix-host.md`, `agents/review-transactions.md`, updated README/installation/release/support matrix/catalog docs.
 - Machine-readable `--json` output for `doctor`, `skill:status`, `skill:list`, `skill:profiles`, `agent:status`, `agent:list`, `mcp:status`, `mcp:list`, `workflow:status` and `security:hooks --action=status`, so a host UI such as Phoenix can render and manage the stack without parsing text.
+- Optional `agent-browser` MCP integration pinned to `agent-browser@0.45.1` with the `core` tool profile and a Node.js 22+ prerequisite, plus a bundled `agent-browser` skill covering isolated sessions, accessibility snapshots/refs, HTTP reads, safe defaults and browser-runtime troubleshooting; both are surfaced by the Nix catalogs and the Phoenix Nix panel.
 
 ### Changed
 
 - Workspace version bumped to `0.3.0`.
-- Catalog expanded to 42 skills and 20 managed agents.
+- Catalog expanded to 43 skills, six optional MCP integrations and 20 managed agents.
 - `phoenix-*` MCPs are rejected by Nix MCP lifecycle commands and preserved in adapter edits.
 
 ### Fixed

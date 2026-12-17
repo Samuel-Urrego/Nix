@@ -21,6 +21,7 @@ This is a maintained mapping from the real technology stack in [`stack-inventory
 | Launch and marketing | Product sites, demos, share copy | `brag` | `design-taste-frontend` for the landing page | `grafana-k6`, `security-audit` unless the surface is public |
 | Cross-cutting review | Any repository before release | `security-audit`, `accessibility` | `grafana-k6` for performance evidence | `brag` |
 | Reverse engineering | Shipped applications, binaries, and runtime behavior | `rea` | `security-audit` when findings need a security audit | `emil-design-eng`, `design-taste-frontend` |
+| Web automation and browser tasks | JS-heavy pages, forms, accessibility snapshots, HTTP reads | `agent-browser` | `security-audit` for auth/secret surfaces | `brag`, `emil-design-eng` |
 
 ## Existing skills outside the catalog
 

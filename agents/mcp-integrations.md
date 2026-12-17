@@ -1,10 +1,11 @@
 # Optional MCP integrations
 
-Nix can preview, install, update, diagnose, and remove five global MCP servers without touching unrelated configuration. Every integration is selected independently and writes only to the selected agent's global config.
+Nix can preview, install, update, diagnose, and remove six global MCP servers without touching unrelated configuration. Every integration is selected independently and writes only to the selected agent's global config.
 
 | Integration | Purpose | Network | Credentials | Prerequisite |
 |-------------|---------|---------|-------------|--------------|
 | `playwright` | Browser automation, page inspection, and end-to-end testing | First run may download the npm package | None written | Node.js with `npx` |
+| `agent-browser` | Agent browser automation with accessibility snapshots, refs and HTTP reads | First-run downloads the pinned `agent-browser@0.45.1` package; Chrome for Testing is optional/separate | None required | Node.js 22 or newer and `npx` |
 | `codegraph` | Call graphs, code relationships, and impact analysis | None | None written | `@astudioplus/codegraph-mcp` installed in the project |
 | `engram` | Persistent project memory across sessions | None | None written | `engram` available on `PATH` |
 | `rea` | Evidence-backed reverse engineering across binaries, applications, and runtime behavior | First run downloads the pinned npm package | None required | Node.js 22.23.4+, 24.22.1+, or 26.12.1+ and `npx` |
@@ -86,6 +87,6 @@ The catalog and adapters live under `crates/nix-core/src/mcp/` (`catalog.rs`, `a
 ## Current limits
 
 - Only OpenCode and Codex global configuration is supported.
-- Playwright, REA, and Context7 package downloads happen on first server start; Nix does not prefetch them or install browsers.
+- Playwright, Agent Browser, REA, and Context7 package downloads happen on first server start; Nix does not prefetch them or install browsers. Agent Browser pins `agent-browser@0.45.1` with `--tools core`; `read` works without a browser, while `open`/`snapshot`/`click` need Chrome for Testing (`agent-browser install`, user-approved) or a system Chrome.
 - The Codex adapter performs narrow section editing, not full TOML parsing.
 - `mcp:status` checks configuration and prerequisites, not a live MCP handshake.

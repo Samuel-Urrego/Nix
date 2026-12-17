@@ -1,6 +1,6 @@
 # Skill Catalog and Installation
 
-Nix installs selected skills globally into agent skill directories. The catalog (`crates/nix-core/src/skills/catalog.rs`) contains 42 entries: 21 pinned external skills fetched from upstream commits and 21 bundled Nix skills compiled into `nix-ai.exe`. External skill trees are never vendored, so the catalog cannot drift into a stale copy.
+Nix installs selected skills globally into agent skill directories. The catalog (`crates/nix-core/src/skills/catalog.rs`) contains 43 entries: 21 pinned external skills fetched from upstream commits and 22 bundled Nix skills compiled into `nix-ai.exe`. External skill trees are never vendored, so the catalog cannot drift into a stale copy.
 
 ## Catalog format
 
@@ -55,11 +55,12 @@ Pinned to `affaan-m/ECC` commit `bf100d562a6643406a67a0ec3c63a6b68058112f` (vers
 
 ## Bundled skill library
 
-Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network. The original 12 are Apache-2.0; the Nix-authored `0.3.0` skills (`phoenix`, `blind-judge`, `rdd`, `judgment-day`, delivery workflow skills) are MIT and version `1.0.0`.
+Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network. The original 12 are Apache-2.0; the Nix-authored `0.3.0` skills (`phoenix`, `agent-browser`, `blind-judge`, `rdd`, `judgment-day`, delivery workflow skills) are MIT and version `1.0.0`.
 
 | Id | Focus |
 |----|-------|
 | `phoenix` | Phoenix host capabilities, MCPs, ownership and limits |
+| `agent-browser` | Safe pinned browser automation: sessions, snapshots/refs, HTTP reads, MCP core tools |
 | `blind-judge` | Isolated pro/con idea evaluation |
 | `rdd` | Receipt-Driven Development review transaction |
 | `judgment-day` | Blind dual adversarial review with scoped fix/re-judgment |
@@ -130,7 +131,7 @@ Installation refuses path traversal, symlinks, non-regular files, duplicate file
 
 ## Declared runtime tools
 
-Dependencies are optional context, never install gates: `brag` (Node 22+, FFmpeg, npx; optional uv), `grafana-k6` (k6), `security-audit` (Node), `rea` (Node 22.23.4+/24.22.1+/26.12.1+, npm), `design-taste-frontend` (Node 22+, Chrome/Edge/Chromium), `accessibility` (lighthouse/npx), `craft-assets` (npx, FFmpeg/FFprobe, photocraft-cli).
+Dependencies are optional context, never install gates: `brag` (Node 22+, FFmpeg, npx; optional uv), `grafana-k6` (k6), `security-audit` (Node), `rea` (Node 22.23.4+/24.22.1+/26.12.1+, npm), `agent-browser` (Node 22+, npx; optional Chrome for Testing or system Chrome), `design-taste-frontend` (Node 22+, Chrome/Edge/Chromium), `accessibility` (lighthouse/npx), `craft-assets` (npx, FFmpeg/FFprobe, photocraft-cli).
 
 ## Update policy and limits
 
