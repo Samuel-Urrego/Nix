@@ -1,6 +1,6 @@
 # ADR 0001 — Nix 2.0 architecture: unified personal AI stack
 
-- Status: proposed — D1 (Rust migration) accepted by owner on 2026-12-16; remaining decisions pending owner approval
+- Status: accepted for D1–D5 — D1 approved by owner on 2026-12-16; D2–D5 approved by owner on 2026-12-17 as the contract for N3/N4; D6–D8 remain proposed pending owner approval
 - Date: 2026-12-16
 - Inputs: `docs/convergence-ecc-gentle.md` (inventory of Nix, ECC, Gentle-AI)
 
@@ -32,8 +32,8 @@ drift into a second competing stack.
   - `nix-core` (library crate): contracts, config/state, component/skill/MCP
     lifecycles, catalogs, workflows, review transactions, security guards,
     blind-judge engine, doctor diagnostics and release manifest.
-  - `nix-ai` (binary crate): the only user-facing executable, exposing the CLI
-    (clap) and the TUI (ratatui) over `nix-core`.
+  - `nix-ai` (binary crate): the only user-facing executable, exposing the CLI and
+    the crossterm-based TUI over `nix-core`.
 - Rationale: memory and type safety without GC, exhaustive sum types for
   deterministic workflow/review states (no stringly states or nil), deterministic
   single-binary performance with no Node/npm runtime dependency or npm supply-chain
@@ -59,11 +59,12 @@ drift into a second competing stack.
 
 ### D2 — One workflow backbone: ODD + RDD, with SDD/TDD as optional modes
 
-- Adopt Organic Driven Development (ODD) as shared routing guidance and
-  Receipt-Driven Development (RDD) as the deterministic review transaction model,
-  written as Nix-owned contracts, tests and generated agent guidance (no wholesale
-  copied prompts; retain provenance/notices where material is derived from MIT
-  sources).
+- Adopt Organic Driven Development (ODD) as shared routing guidance — proportional
+  routing and delegation triggers, test-first default, high-risk items, feature
+  documents and work-unit delivery — and Receipt-Driven Development (RDD) as the
+  deterministic review transaction model, written as Nix-owned contracts, tests and
+  generated agent guidance (no wholesale copied prompts and no Gentle-AI binary or
+  runtime; retain provenance/notices where material is derived from MIT sources).
 - RDD transaction contract:
   1. freeze one candidate identity (lineage, revision, target) before review;
   2. read-only risk assessment selects depth (passive / medium / focused lenses);
@@ -73,8 +74,9 @@ drift into a second competing stack.
   6. deterministic next-step states (`Working`, `Checking`, `Ready`,
      `Needs your decision`) derived from on-disk state — never model votes;
   7. delivery (commit, push, PR, release) stays human-owned and unmanaged.
-- Judgment Day (blind adversarial dual review, fix and at most one re-judgment
-  round) is a separate command/flow over the same frozen-candidate primitives.
+- Judgment Day (blind adversarial dual review with at most two scoped
+  fix/re-judgment rounds) is a separate command/flow over the same frozen-candidate
+  primitives.
 - Nix's existing SDD and TDD settings/records remain supported as independent,
   user-selectable workflow modes. They must map to the same project-keyed record
   store and command catalog; no duplicate workflow engine.
@@ -86,9 +88,10 @@ drift into a second competing stack.
 - OpenCode and Codex remain the verified v1 surfaces (Windows first). Every adapter
   declares a capability manifest (skills, commands, MCP, hooks, permissions, review,
   model assignment) and tests assert only declared capabilities.
-- Additional Gentle-AI-style adapters (Pi, Claude Code, others) are added
-  incrementally only with contract tests and a documented support-matrix status;
-  no parity claims without tests.
+- Additional Gentle-AI-style adapters are not a day-one requirement. If real use
+  demands them, Pi and Claude Code are the first candidates, added incrementally
+  only with contract tests and a documented support-matrix status; no parity claims
+  without tests and no bulk rollout of all 17 adapters.
 - Nix generates the orchestrator/explore/worker/verify/reviewer/refuter/validator/
   judge role definitions it uses for its own workflows for the supported agents;
   role templates are versioned with Nix and installed/removed as managed assets.
@@ -102,30 +105,51 @@ drift into a second competing stack.
   with retained license notices; third-party skill trees are never vendored.
 - Curation rule: only skills that map to the maintained stack matrix or to a chosen
   delivery workflow enter the catalog. Start with a small `stack` profile aligned to
-  the user's stack and a `workflow` profile for delivery skills; broad ECC coverage
-  stays opt-in/discoverable and is never installed by default.
+  the user's stack (Rust/Tauri, TypeScript/React/Vite/Tailwind, Python/FastAPI,
+  .NET/Blazor/SQL Server/Dapper, Go, MCP authoring, security, docs/research) and a
+  `workflow` profile for delivery skills (`work-unit-commits`, `branch-pr`,
+  `chained-pr`, `comment-writer`, `cognitive-doc-design`, plus opt-in triage skills).
+  The ECC curated subset starts with relevant patterns/reviewers, `api-design`,
+  `database-migrations`, `postgres-patterns`, `security-review`, `verification-loop`
+  and `e2e-testing`; broad ECC coverage stays opt-in/discoverable and is never
+  installed by default. The full 328-skill catalog is never installed.
+- ECC profile/module metadata (`minimal`, `core`, `developer`, `security`,
+  `research`, etc.) is an input for Nix profile selection only; Nix owns the profile
+  schema and no ECC module taxonomy or module runner is embedded wholesale. ECC's
+  72 specialist agents are not bulk-imported; Nix keeps its curated agent catalog
+  and admits an ECC specialist role only as an explicit opt-in when skills are
+  insufficient.
 - Dedupe against skills already installed at user scope (record relationship in the
   compatibility matrix instead of reinstalling).
 - Installation/update/remove keeps existing hash ownership, conflict refusal and
   preview behavior. Profiles select catalog sets; they do not bypass verification.
+- Reject ECC's Node installer/plugin, legacy command shims, beta/Claude-first
+  adapters, memory vault, continuous-learning hooks and hook runtime; Nix remains
+  the single installer and single hook runtime.
 
 ### D5 — Unified safety model
 
 - One Nix safety component owns:
   - destructive-operation safeguards for supported shells (advisory, tested);
   - a read/edit deny-list overlay for sensitive paths (`.ssh`, `.env*`, keys,
-    credentials, cloud/gh configs) with explicit allow/deny documentation and
+    credentials, cloud/gh configs) plus Gentle-AI-style command ask/deny rules and
+    remote-authorization guidance, with explicit allow/deny documentation and
     adapter capability declarations;
   - AgentShield-style static diagnostics (prompts, hooks, MCP config, permissions,
-    secrets/agent files) exposed via a Nix scan/doctor command;
+    secrets/agent files) exposed via a Nix scan/doctor command, not a separate
+    scanner binary or service;
   - backups before managed writes; no literal secrets in config.
+- One runtime only: Nix hooks and adapter overlays are the security surface; ECC
+  hook runtime, continuous-learning hooks and Hermes hooks are not installed.
 - Hooks remain advisory guardrails, not a sandbox. Limitations are documented in
-  the security model.
+  the security model, including shell-parsing gaps and the fact that reading a secret
+  through a shell command is not blocked.
 
 ### D6 — MCP and memory ownership
 
 - Nix keeps the single global MCP catalog (`playwright`, `codegraph`, `engram`,
-  `rea`) and adds `context7` from Gentle-AI. No duplicate MCP installation path.
+  `rea`, `context7`; Context7 is already included in the Rust port). No duplicate
+  MCP installation path.
 - Engram remains the only memory provider contract. ECC memory vault and
   continuous-learning hooks are not adopted.
 
@@ -152,11 +176,15 @@ drift into a second competing stack.
 
 ## Out of scope for Nix 2.0
 
-- Reimplementing Gentle-AI's 17-adapter parity or Go runtime/telemetry/self-update.
+- Reimplementing Gentle-AI's 17-adapter parity or Go runtime/telemetry/self-update,
+  and adopting its GGA provider switcher or persona/theme overlays.
 - Keeping the TypeScript/Node runtime, the npm package as a supported distribution,
   or maintaining two parallel implementations after Rust parity is reached.
-- Installing ECC's full 328-skill catalog, command shims, GAN/loop operators,
-  continuous-learning, or Claude-specific hook runtime.
+- Installing ECC's full 328-skill catalog or 72 agents, command shims, GAN/loop
+  operators, continuous-learning, memory vault, Claude-first plugin/beta adapters,
+  or hook runtime; also excluded are ECC `full`-only modules outside the curated
+  stack (`prediction-market-skills`, `ito-compute`, `nasiko-control-plane`,
+  `social-distribution`, `business-content`, and similar non-stack packs).
 - Replacing Engram, adding a second memory system, or moving ownership to an
   external plugin/paid service.
 - AI-backed execution hidden inside `nix-ai` itself: Nix writes contracts, records
@@ -164,13 +192,15 @@ drift into a second competing stack.
 
 ## Consequences
 
-- First, the TypeScript `0.2.1` prototype is ported to the Rust workspace
-  (`nix-core` + `nix-ai`) with parity tests; this new task precedes `fc57d176` and
-  `22ada3c8`.
+- The TypeScript `0.2.1` prototype was ported to the Rust workspace
+  (`nix-core` + `nix-ai`) with parity tests and retired; `fc57d176` and
+  `22ada3c8` are now unblocked.
 - `fc57d176` implements the RDD/ODD/Judgment Day contracts and role definitions in
   Rust on `nix-core` with tests, replacing heuristic review claims.
 - `22ada3c8` extends the skill catalog with `stack`/`workflow` profiles and pinned
   ECC/Gentle-AI entries plus dedupe metadata.
 - `435d4cb9` consumes `nix-core`/`nix-ai --json` from the Phoenix panel.
-- Follow-up candidates (decide later): extra agent adapters, security scan command,
-  Context7 catalog entry, optional language-specialist agents.
+- Follow-up candidates (decide later): extra agent adapters (Pi/Claude Code first if
+  needed), AgentShield-style security scan command, broader opt-in ECC skill packs,
+  optional language-specialist agents, and ECC specialist roles if skills prove
+  insufficient. Context7 and Engram are already covered in the Rust port.
