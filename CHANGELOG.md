@@ -20,6 +20,10 @@
 - Catalog expanded to 42 skills and 20 managed agents.
 - `phoenix-*` MCPs are rejected by Nix MCP lifecycle commands and preserved in adapter edits.
 
+### Fixed
+
+- `Environment` now normalizes environment variable keys case-insensitively on Windows, so real-process `PATH` lookups work for MCP version probes and executable discovery (fixes `rea` prerequisite detection with Node installed on Windows).
+
 ### Tests
 
 - Core suites: Phoenix detection/MCP guard, review/Judgment Day engine, security scan, skill profiles; CLI integration journeys for Phoenix status/doctor, profiles, review, Judgment Day and security scan; TUI version/install journeys updated.

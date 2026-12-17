@@ -47,11 +47,19 @@ pub struct Environment {
     vars: BTreeMap<String, String>,
 }
 
+fn normalize_env_key(key: &str) -> String {
+    if cfg!(windows) {
+        key.to_ascii_uppercase()
+    } else {
+        key.to_string()
+    }
+}
+
 impl Environment {
     pub fn from_process() -> Self {
         let mut env = Self::default();
         for (key, value) in std::env::vars() {
-            env.vars.insert(key, value);
+            env.vars.insert(normalize_env_key(&key), value);
         }
         env
     }
@@ -64,23 +72,27 @@ impl Environment {
     {
         let mut env = Self::default();
         for (key, value) in pairs {
-            env.vars.insert(key.into(), value.into());
+            env.vars
+                .insert(normalize_env_key(&key.into()), value.into());
         }
         env
     }
 
     pub fn set(&mut self, key: impl Into<String>, value: impl Into<String>) -> &mut Self {
-        self.vars.insert(key.into(), value.into());
+        let key = normalize_env_key(&key.into());
+        self.vars.insert(key, value.into());
         self
     }
 
     pub fn remove(&mut self, key: &str) -> &mut Self {
-        self.vars.remove(key);
+        self.vars.remove(&normalize_env_key(key));
         self
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.vars.get(key).map(|value| value.as_str())
+        self.vars
+            .get(&normalize_env_key(key))
+            .map(|value| value.as_str())
     }
 
     pub fn get_trimmed(&self, key: &str) -> Option<&str> {

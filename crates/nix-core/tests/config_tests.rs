@@ -56,6 +56,19 @@ fn nix_home_honors_override_and_platform_fallbacks() {
 }
 
 #[test]
+fn environment_keys_are_case_insensitive_on_windows() {
+    let mut env = Environment::from_pairs([("Path", "C:\\bin;D:\\tools")]);
+    if cfg!(windows) {
+        assert_eq!(env.get("PATH"), Some("C:\\bin;D:\\tools"));
+        assert_eq!(env.get("path"), Some("C:\\bin;D:\\tools"));
+        env.set("Path", "E:\\new");
+        assert_eq!(env.get("PATH"), Some("E:\\new"));
+        env.remove("path");
+        assert_eq!(env.get("PATH"), None);
+    }
+}
+
+#[test]
 fn load_nix_config_defaults_and_preserves_unknown_keys() {
     let ctx = test_context();
     let loaded = load_nix_config(&ctx.root, &ctx.env).unwrap();
