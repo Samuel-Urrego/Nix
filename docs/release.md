@@ -4,7 +4,7 @@ Nix is a Rust workspace that builds one native binary, `nix-ai.exe`, plus a stag
 
 ## Versioning
 
-- The release version comes from the workspace `Cargo.toml` (`version = "0.2.1"`), and `project_metadata().version` reads the compiled `CARGO_PKG_VERSION`. They cannot drift.
+- The release version comes from the workspace `Cargo.toml` (`version = "0.3.0"`), and `project_metadata().version` reads the compiled `CARGO_PKG_VERSION`. They cannot drift.
 - The project is pre-1.0, so a minor release may include breaking changes; patch releases are intended to be compatible.
 - `nix-ai --version` and `nix-ai version` print the CLI version. `nix-ai doctor` also reports it.
 

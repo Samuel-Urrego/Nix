@@ -1,24 +1,26 @@
 # Skill Catalog and Installation
 
-Nix installs selected skills globally into agent skill directories. The catalog contains 19 entries: 7 pinned external skills fetched from upstream commits, and 12 bundled skills compiled into the `nix-ai` binary. It does not vendor external skill trees, so the catalog cannot drift into a stale copy.
+Nix installs selected skills globally into agent skill directories. The catalog (`crates/nix-core/src/skills/catalog.rs`) contains 42 entries: 21 pinned external skills fetched from upstream commits and 21 bundled Nix skills compiled into `nix-ai.exe`. External skill trees are never vendored, so the catalog cannot drift into a stale copy.
 
 ## Catalog format
 
-Every entry in `crates/nix-core/src/skills/catalog.rs` declares:
+Every entry declares:
 
 | Field | Meaning |
 |-------|---------|
 | `id` | Stable catalog identity and install directory name. |
 | `name`, `description` | What the skill does and when it applies. |
-| `source` | Either a Git repository, exact commit SHA, skill path, and license path, or a bundled `skills/<id>` path embedded into the binary. |
-| `license`, `version` | License verified at the pinned ref or bundled license marker, and the upstream version or version marker. |
-| `dependencies` | Optional runtime tools, commands, files, and network needs reported by preview/status. They are never blocking install prerequisites. |
+| `source` | Either a Git repository, exact commit SHA, skill path and license path, or a bundled `skills/<id>` path embedded in the binary. |
+| `license`, `version` | License verified at the pinned ref or bundled skill metadata, and the upstream version. |
+| `dependencies` | Optional runtime tools, commands, files and network context reported by preview/status. They are never blocking install gates. |
 | `compatibleAgents` | `opencode`, `codex`, or both. |
 | `installPaths` | Global target path per agent. |
 | `updatePolicy` | `pinned`: the ref advances only through a reviewed catalog change. |
 | `stackTags` | Reviewable mapping into [`skill-compatibility.md`](skill-compatibility.md). |
 
 ## Pinned external skills
+
+### Original curated set
 
 | Id | Upstream | Pinned ref | Path | License | Version |
 |----|----------|------------|------|---------|---------|
@@ -30,40 +32,78 @@ Every entry in `crates/nix-core/src/skills/catalog.rs` declares:
 | `design-taste-frontend` | `Leonxlnx/taste-skill` | `6010f91a9935f1c167dfc500fb1a475681892e6b` | `skills/taste-skill` | MIT | `2.0.0-experimental` |
 | `accessibility` | `addyosmani/web-quality-skills` | `afa8da942115f2961fdbfa80807ea0b232ff6c00` | `skills/accessibility` | MIT | `2.0` |
 
-The external skill paths were verified at their pinned commits when the catalog was authored. External installs require network access and `git`.
+### Curated ECC stack subset
+
+Pinned to `affaan-m/ECC` commit `bf100d562a6643406a67a0ec3c63a6b68058112f` (version `2.2.3`, MIT). This is a reviewed opt-in subset, never the full 328-skill catalog.
+
+| Id | Path | Focus |
+|----|------|-------|
+| `rust-patterns` | `skills/rust-patterns` | Idiomatic Rust patterns |
+| `rust-testing` | `skills/rust-testing` | Rust test patterns |
+| `typescript-patterns` | `skills/typescript-patterns` | Strict TypeScript patterns |
+| `react-patterns` | `skills/react-patterns` | React composition/state |
+| `react-testing` | `skills/react-testing` | Behavior-first React tests |
+| `frontend-patterns` | `skills/frontend-patterns` | Frontend/web performance |
+| `fastapi-patterns` | `skills/fastapi-patterns` | FastAPI layout and async endpoints |
+| `python-testing` | `skills/python-testing` | pytest and deterministic fixtures |
+| `security-review` | `skills/security-review` | Auth, input, secrets, API review |
+| `verification-loop` | `skills/verification-loop` | Build/lint/test verification discipline |
+| `e2e-testing` | `skills/e2e-testing` | User-visible browser/e2e tests |
+| `api-design` | `skills/api-design` | Contracts, validation, versioning |
+| `database-migrations` | `skills/database-migrations` | Safe migrations and rollback |
+| `postgres-patterns` | `skills/postgres-patterns` | Postgres schema/query patterns |
 
 ## Bundled skill library
 
-Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network access. All are Apache-2.0 and version `1.0.0` in the catalog.
+Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network. The original 12 are Apache-2.0; the Nix-authored `0.3.0` skills (`phoenix`, `blind-judge`, `rdd`, `judgment-day`, delivery workflow skills) are MIT and version `1.0.0`.
 
 | Id | Focus |
 |----|-------|
-| `python-fastapi` | Async FastAPI APIs with explicit Pydantic validation, `uv`, and pytest conventions. |
-| `araxys-integration` | Consumer-only Araxys integration for FastAPI applications. |
-| `craft-assets` | Hyperframes motion bundles and PhotoCraft image-edit asset recipes. |
-| `rust-stack` | Rust framework selection from installed crates. |
-| `go-stack` | Go framework selection from module and lockfile. |
-| `csharp-stack` | C#/.NET stack selection from the project file. |
-| `cpp-stack` | C++ toolchain selection from build files. |
-| `python-stack` | Python framework selection from lockfiles. |
-| `css-stack` | CSS strategy selection from the build pipeline. |
-| `javascript-stack` | JavaScript stack selection from `package.json`. |
-| `typescript-stack` | TypeScript stack selection from `tsconfig` and lockfile. |
-| `startup-tank` | Isolated investor-panel evaluation for startup ideas. |
+| `phoenix` | Phoenix host capabilities, MCPs, ownership and limits |
+| `blind-judge` | Isolated pro/con idea evaluation |
+| `rdd` | Receipt-Driven Development review transaction |
+| `judgment-day` | Blind dual adversarial review with scoped fix/re-judgment |
+| `work-unit-commits` | Reviewable commits with behavior/tests/docs together |
+| `branch-pr` | Branch and PR preparation following destination policy |
+| `chained-pr` | Stacked/feature-branch chained PR slices |
+| `comment-writer` | Warm, direct collaboration comments |
+| `cognitive-doc-design` | Low-cognitive-load docs |
+| `python-fastapi` | FastAPI APIs with uv/pydantic/pytest |
+| `araxys-integration` | Consumer-only Araxys integration |
+| `craft-assets` | Hyperframes motion and PhotoCraft image assets |
+| `rust-stack` | Rust framework selection |
+| `go-stack` | Go framework selection |
+| `csharp-stack` | C#/.NET stack selection |
+| `cpp-stack` | C++ toolchain selection |
+| `python-stack` | Python framework selection |
+| `css-stack` | CSS strategy selection |
+| `javascript-stack` | JavaScript stack selection |
+| `typescript-stack` | TypeScript stack selection |
+| `startup-tank` | Isolated investor-panel startup evaluation |
+
+## Profiles
+
+`nix-ai skill:profiles` lists curated selection sets. `skill:profile --name=<profile> --agent=opencode|codex --root=. [--preview] --yes` previews or installs them; each skill still previews and records its own ownership.
+
+- `stack`: stack-aligned Nix + ECC skills for Rust/Tauri, TypeScript/React/Vite/Tailwind, Python/FastAPI, API/database, security, verification and e2e.
+- `workflow`: `rdd`, `judgment-day`, `work-unit-commits`, `branch-pr`, `chained-pr`, `comment-writer`, `cognitive-doc-design`, `blind-judge`.
+- `phoenix`: `phoenix` host skill.
 
 ## Install locations
 
 | Agent | Directory | Discovery |
 |-------|-----------|-----------|
 | OpenCode | `<opencode-config-directory>/skills/<id>/` | OpenCode global skills |
-| Codex | `~/.agents/skills/<id>/` (or `$CODEX_HOME` user skills equivalent) | Codex user skills |
+| Codex | `~/.agents/skills/<id>/` (or `$CODEX_HOME` equivalent) | Codex user skills |
 
-Skill catalog installs are global. `skill:new --scope=project` writes a new project-local skill under `.opencode/skills/<id>/` or `.agents/skills/<id>/`.
+Catalog installs are global. `skill:new --scope=project` writes a new project-local skill under `.opencode/skills/<id>/` or `.agents/skills/<id>/`.
 
 ## Commands
 
 ```text
 nix-ai skill:list
+nix-ai skill:profiles
+nix-ai skill:profile --name=phoenix --agent=codex --root=. [--preview] --yes
 nix-ai skill:status --root=.
 nix-ai skill:preview --id=brag --agent=codex --root=.
 nix-ai skill:install --id=brag --agent=codex --root=. --yes
@@ -73,49 +113,25 @@ nix-ai skill:remove  --id=brag --agent=codex --root=. --yes
 nix-ai skill:new     --id=release-notes --scope=project --agent=codex --root=.
 ```
 
-`--agent` accepts `opencode` or `codex`. Mutating install/adopt/update/remove actions require `--yes`.
-
-`skill:install` for a pinned external skill fetches the exact pinned commit with `git fetch --depth 1`, copies the selected skill directory plus the repository `LICENSE` (and `NOTICE` when declared), and records file hashes in `<nix-home>/managed/skills.json`. For a bundled skill it reads the embedded skill directory from the binary and records the same ownership data.
-
-`--source=<dir>` is an explicit development or authoring override that reads a local skill directory instead of fetching the pin or embedded asset. The preview still shows the catalog provenance; use it for local skill development, not for normal installs.
+`--source=<dir>` reads a local skill directory instead of fetching the pin or embedded asset; preview still shows catalog provenance.
 
 ## Ownership and safety
 
 | Situation | Preview | Install | Update | Remove |
 |-----------|---------|---------|--------|--------|
-| No directory, no record | `install` | writes the tree | refuses (not managed) | refuses (not managed) |
-| Managed and matches the record and catalog | `already-current` | no-op | rewrites | removes |
-| Managed and catalog version/ref changed | `update` | rewrites and updates the record | rewrites | removes |
-| Managed but edited outside Nix | `conflict` | refuses | restores the reviewed tree | refuses |
-| Directory exists without a Nix record | `conflict` | refuses | refuses | refuses |
-| Directory matches the catalog content exactly, no record | `install` | `skill:adopt` claims it and adds a record | refuses | refuses |
-| Agent not compatible | `incompatible` | refuses | refuses | refuses |
-| Required dependency missing | `install` with `missing` | refuses | — | — |
+| No directory, no record | `install` | writes the tree | refuses | refuses |
+| Managed and matches record/catalog | `already-current` | no-op | rewrites | removes |
+| Managed and catalog version/ref changed | `update` | rewrites + record | rewrites | removes |
+| Managed but edited outside Nix | `conflict` | refuses | restores reviewed tree | refuses |
+| Directory exists without a Nix record | `conflict` | `skill:adopt` when content identical | refuses | refuses |
+| Agent incompatible | `incompatible` | refuses | refuses | refuses |
 
-Installation refuses path traversal, symlinks, non-regular files, duplicate files, and trees without `SKILL.md`. `skill:adopt` claims an unmanaged directory only when every file is identical to what Nix would install; any difference or extra file is reported as a conflict.
+Installation refuses path traversal, symlinks, non-regular files, duplicate files and trees without `SKILL.md`. Ownership is recorded in `<nix-home>/managed/skills.json`.
 
 ## Declared runtime tools
 
-These are reported by preview/status as optional context; they do not block installation:
+Dependencies are optional context, never install gates: `brag` (Node 22+, FFmpeg, npx; optional uv), `grafana-k6` (k6), `security-audit` (Node), `rea` (Node 22.23.4+/24.22.1+/26.12.1+, npm), `design-taste-frontend` (Node 22+, Chrome/Edge/Chromium), `accessibility` (lighthouse/npx), `craft-assets` (npx, FFmpeg/FFprobe, photocraft-cli).
 
-| Skill | Declared tools |
-|-------|----------------|
-| `brag` | Node.js 22+, FFmpeg, `npx`; optional `uv` for custom music cues |
-| `grafana-k6` | `k6` v2.0+ |
-| `security-audit` | Node.js for findings/coverage validators |
-| `rea` | Node.js 22.23.4+, 24.22.1+, or 26.12.1+; npm |
-| `design-taste-frontend` | Node.js 22+, Chrome/Edge/Chromium; network for reference images |
-| `accessibility` | `lighthouse` or `npx` |
-| `craft-assets` | `npx`, FFmpeg/FFprobe, `photocraft-cli` |
+## Update policy and limits
 
-## Update policy
-
-The catalog is pinned. Updating an external skill means changing its `ref` and `version` in a reviewed catalog change, then running `skill:update` in each project. `skill:update` never follows upstream `main` on its own. Bundled skills update with a new `nix-ai` release.
-
-## Current limits
-
-- Downloading an external skill requires network access and `git`.
-- The installer copies skill files; it does not execute setup scripts or install toolchains.
-- `security-audit` is supported on OpenCode and Codex; parallel sub-agents provide its full audit workflow.
-- The REA skill provides workflow guidance; install the separate REA MCP integration to expose its analysis tools to the agent.
-- The catalog records provenance but does not re-verify upstream content signatures.
+The catalog is pinned; update requires a reviewed catalog change. External installs need network + `git`; bundled installs work offline. ECC/Gentle-AI material keeps its MIT provenance in catalog metadata and is not a wholesale vendor copy. Broad ECC coverage remains opt-in/discoverable; no automatic install of the full catalog.

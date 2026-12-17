@@ -310,6 +310,11 @@ pub fn get_mcp_status(env: &Environment, _root: &Path) -> Result<Vec<McpStatusEn
 }
 
 fn require_entry(id: &str, agent: Agent) -> Result<McpCatalogEntry> {
+    if crate::phoenix::is_phoenix_managed_mcp(id) {
+        return Err(NixError::new(format!(
+            "MCP server {id} is owned by Phoenix; Nix never installs, updates or removes phoenix-* servers."
+        )));
+    }
     let entry = find_mcp_entry(id)
         .ok_or_else(|| NixError::new(format!("Unknown MCP integration: {id}.")))?;
     if !entry.supported_agents.contains(&agent) {

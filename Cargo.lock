@@ -314,17 +314,18 @@ dependencies = [
 
 [[package]]
 name = "nix-ai"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "crossterm",
  "nix-core",
+ "serde",
  "serde_json",
  "tempfile",
 ]
 
 [[package]]
 name = "nix-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "include_dir",

@@ -26,17 +26,19 @@ use nix_core::mcp::{
     find_mcp_entry, get_mcp_status, install_mcp, mcp_catalog, preview_mcp, remove_mcp, update_mcp,
 };
 use nix_core::paths::{absolute_path, relative_inside, Agent, Environment};
+use nix_core::phoenix::{detect_phoenix, phoenix_status_json};
 use nix_core::release::{
     create_release_manifest, load_release_manifest, verify_release_manifest,
     CreateReleaseManifestOptions, ReleaseCompatibility, VerifyReleaseManifestOptions,
 };
 use nix_core::reviewers::{builtin_reviewers, load_reviewers, run_reviewers};
 use nix_core::security::{SecurityHooksInstaller, SecurityHooksPlanAction};
+use nix_core::security_scan::scan_agent_surface;
 use nix_core::skills::{
-    adopt_skill, describe_skill_source, find_skill_entry, get_skill_status,
+    adopt_skill, describe_skill_source, find_skill_entry, find_skill_profile, get_skill_status,
     global_skill_target_path, install_skill, local_skill_files, preview_skill,
-    preview_skill_adoption, remove_skill, update_skill, SkillAdoptionAction, SkillCatalogEntry,
-    SkillInstallerOptions, SkillPlanAction,
+    preview_skill_adoption, remove_skill, skill_profiles, update_skill, SkillAdoptionAction,
+    SkillCatalogEntry, SkillInstallerOptions, SkillPlanAction,
 };
 use nix_core::stack::{scan_repository, stack_inventory};
 use nix_core::system::{
@@ -65,12 +67,17 @@ pub fn run(args: &[String], env: &Environment) -> Result<i32> {
         }
         "upgrade" => upgrade_nix(env),
         "doctor" => print_doctor(tail, env),
+        "phoenix:status" => print_phoenix_status(tail, env),
+        command if command.starts_with("review:") || command.starts_with("judgment:") => {
+            crate::review_cli::run(command, tail, env)
+        }
         "config:init" => init_config_command(tail, env),
         "reviewers:list" => print_reviewers(tail, env),
         "reviewers:run" => run_reviewers_command(tail, env),
         "arch:select" => print_architecture_selection(tail),
         "component" => manage_component(tail, env),
         "security:hooks" => manage_security_hooks(tail, env),
+        "security:scan" => run_security_scan(tail, env),
         "workflow:configure" => configure_workflows(tail, env),
         "workflow:status" => print_workflow_status(tail, env),
         "workflow:start" => start_workflow(tail, env),
@@ -87,6 +94,8 @@ pub fn run(args: &[String], env: &Environment) -> Result<i32> {
         "mcp:update" => update_mcp_command(tail, env),
         "mcp:remove" => remove_mcp_command(tail, env),
         "skill:list" => print_skill_catalog(env),
+        "skill:profiles" => print_skill_profiles(),
+        "skill:profile" => apply_skill_profile(tail, env),
         "skill:status" => print_skill_status(tail, env),
         "skill:preview" => preview_skill_command(tail, env),
         "skill:install" => install_skill_command(tail, env),
@@ -278,8 +287,66 @@ fn print_doctor(args: &[String], env: &Environment) -> Result<i32> {
         "Default architecture: {}",
         loaded.config.default_architecture
     );
+    let phoenix = detect_phoenix(&root, env);
+    for line in phoenix.doctor_lines() {
+        println!("{line}");
+    }
     println!();
     println!("Status: bootstrap-ready");
+    Ok(0)
+}
+
+fn run_security_scan(args: &[String], env: &Environment) -> Result<i32> {
+    let root = resolve_root_from_args(args);
+    let report = scan_agent_surface(&root, env)?;
+    if has_flag(args, "--json") {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(if report.ok() { 0 } else { 1 });
+    }
+    println!("Security scan");
+    println!("Root: {}", report.root);
+    println!("Scanned files: {}", report.scanned_files);
+    println!(
+        "Findings: {} error(s), {} warning(s)",
+        report.error_count, report.warning_count
+    );
+    for finding in &report.findings {
+        println!(
+            "- [{}] {} at {}: {}",
+            finding.severity, finding.rule, finding.path, finding.message
+        );
+    }
+    if !report.ok() {
+        eprintln!("Security scan found blocking diagnostics.");
+    }
+    Ok(if report.ok() { 0 } else { 1 })
+}
+
+fn print_phoenix_status(args: &[String], env: &Environment) -> Result<i32> {
+    let root = resolve_root_from_args(args);
+    let detection = detect_phoenix(&root, env);
+    if has_flag(args, "--json") {
+        println!("{}", phoenix_status_json(&detection)?);
+        return Ok(0);
+    }
+    println!("Phoenix status");
+    println!("Project context: {}", detection.root);
+    if !detection.present {
+        println!("Detected: no");
+        return Ok(0);
+    }
+    println!("Detected: yes");
+    println!(
+        "Markers: {}",
+        if detection.markers.is_empty() {
+            "none".to_string()
+        } else {
+            detection.markers.join(", ")
+        }
+    );
+    for line in detection.doctor_lines().into_iter().skip(1) {
+        println!("{line}");
+    }
     Ok(0)
 }
 
@@ -1501,6 +1568,72 @@ fn print_skill_plan(id: &str, agent: Agent, plan: &nix_core::skills::SkillPlan) 
     }
 }
 
+fn print_skill_profiles() -> Result<i32> {
+    println!("Skill profiles");
+    println!();
+    for profile in skill_profiles() {
+        println!("- {} — {}", profile.id, profile.name);
+        println!("  {}", profile.description);
+        println!("  skills: {}", profile.skill_ids.join(", "));
+        println!();
+    }
+    Ok(0)
+}
+
+fn apply_skill_profile(args: &[String], env: &Environment) -> Result<i32> {
+    let name =
+        read_option(args, "name").ok_or_else(|| NixError::new("Provide --name=<profile>."))?;
+    let profile = find_skill_profile(name).ok_or_else(|| {
+        NixError::new(format!(
+            "Unknown skill profile: {name}. Run nix-ai skill:profiles."
+        ))
+    })?;
+    let agent = read_skill_agent(args, None)?;
+    let root = resolve_root_from_args(args);
+    let options = skill_options(args);
+    if !has_flag(args, "--yes") && !has_flag(args, "--preview") {
+        return Err(NixError::new(
+            "Action 'skill:profile' changes stored state. Re-run with --yes to confirm (or --preview).",
+        ));
+    }
+    println!("Profile: {} — {}", profile.id, profile.name);
+    println!("Agent: {agent}");
+    println!("Skills: {}", profile.skill_ids.join(", "));
+    println!();
+    let mut installed = 0usize;
+    let mut current = 0usize;
+    for id in profile.skill_ids {
+        let plan = preview_skill(env, &root, id, agent, &options)?;
+        if has_flag(args, "--preview") || !has_flag(args, "--yes") {
+            println!("- {id}: {}", plan.action.as_str());
+            continue;
+        }
+        if plan.action == SkillPlanAction::AlreadyCurrent {
+            current += 1;
+            println!("- {id}: already-current");
+            continue;
+        }
+        if matches!(
+            plan.action,
+            SkillPlanAction::Conflict | SkillPlanAction::Incompatible
+        ) {
+            return Err(NixError::new(format!(
+                "Skill {id} cannot be installed: {}",
+                plan.reason
+                    .unwrap_or_else(|| plan.action.as_str().to_string())
+            )));
+        }
+        let result = install_skill(env, &root, id, agent, &options)?;
+        installed += 1;
+        println!("- {id}: {} ({} files)", result.action, result.file_count);
+    }
+    if !has_flag(args, "--preview") {
+        println!();
+        println!("Installed/updated: {installed}; already-current: {current}");
+    }
+    Ok(0)
+}
+
 fn read_skill_id(args: &[String]) -> Result<String> {
     let id = read_option(args, "id").ok_or_else(|| NixError::new("Provide --id=<skill>."))?;
     if find_skill_entry(id).is_none() {
@@ -1537,9 +1670,29 @@ fn print_help(env: &Environment) {
     println!("Nix AI CLI");
     println!();
     println!("Commands:");
-    println!("  doctor           Show bootstrap status");
+    println!("  doctor           Show bootstrap status and read-only Phoenix host detection");
+    println!("  phoenix:status   Report Phoenix workspace and phoenix-* MCP detection (--root=., --json)");
     println!("  version          Print the CLI version (also --version or -v)");
     println!("  upgrade          Update the AI stack through the configured updater command");
+    println!(
+        "  review:start     Start a deterministic RDD review transaction (--title --root --yes)"
+    );
+    println!("  review:freeze    Freeze the candidate identity (--id --lineage --revision --target --yes)");
+    println!("  review:assess    Record risk tier and lenses (--id --tier=passive|medium|high [--items=1,2] [--lenses=...] --yes)");
+    println!("  review:finding   Record a finding (--id --severity --lens --location --claim [--pre-existing] --yes)");
+    println!("  review:correct   Start the one bounded correction (--id --summary --yes)");
+    println!("  review:validate  Validate corrected findings (--id --finding=F1 --verified=yes|no --evidence=... --yes)");
+    println!(
+        "  review:ack       Acknowledge a ready review and issue its token (--id --root --yes)"
+    );
+    println!("  review:status    Show deterministic next step and review records (--id [--json])");
+    println!("  review:list      List project reviews (--root [--json])");
+    println!("  judgment:start   Start a Judgment Day blind dual-review transaction (--title --root --yes)");
+    println!("  judgment:record  Record one blind judge report (--id --judge=a|b --findings-json=...|--clean --yes)");
+    println!("  judgment:fix     Start a scoped fix round (--id --summary --yes)");
+    println!("  judgment:rejudge Record scoped re-judgment (--id --judge=a|b --resolutions-json=... --yes)");
+    println!("  judgment:status  Show Judgment Day status (--id [--json])");
+    println!("  judgment:list    List project Judgment Day records (--root [--json])");
     println!("  config:init      Create the global Nix config.json under the Nix home");
     println!("  reviewers:list   List built-in reviewers");
     println!("  reviewers:run    Run applicable reviewers against the current repository");
@@ -1559,6 +1712,8 @@ fn print_help(env: &Environment) {
         "                   --action=preview|status|install|uninstall --root=<project> [--yes]"
     );
     println!("                   Supports Codex and OpenCode V1/V2 on PowerShell, cmd.exe, and Git Bash/MSYS.");
+    println!("  security:scan    Static diagnostics for prompts, hooks, MCP/permission configs and secret-like values");
+    println!("                   --root=<project> [--json]");
     println!("  workflow:configure  Enable or disable SDD/TDD settings independently");
     println!("                   --sdd=on|off --tdd=on|off --yes");
     println!("  workflow:status  Show workflow settings and active project workflows");
@@ -1581,6 +1736,8 @@ fn print_help(env: &Environment) {
     println!("  mcp:update       Restore the catalog spec for a modified managed entry (same flags, --yes)");
     println!("  mcp:remove       Remove only the Nix-managed entry (same flags, --yes)");
     println!("  skill:list       List requested skills with provenance and dependencies");
+    println!("  skill:profiles   List curated skill profiles (stack, workflow, phoenix)");
+    println!("  skill:profile    Preview/install a curated profile (--name --agent --root [--preview] --yes)");
     println!("  skill:status     Diagnose global skill installs per agent (--root=<project>)");
     println!(
         "  skill:preview    Preview a skill (--id=<id> --agent=opencode|codex --root=<project>)"

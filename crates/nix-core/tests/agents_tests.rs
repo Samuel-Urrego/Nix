@@ -23,13 +23,34 @@ fn codex_options(models: Option<BTreeMap<String, String>>) -> AgentInstallerOpti
 #[test]
 fn agent_catalog_contains_required_roles_and_language_specialists() {
     let catalog = specialist_agent_catalog();
-    assert_eq!(catalog.len(), 13);
+    assert_eq!(catalog.len(), 20);
+    for id in [
+        "explore",
+        "worker",
+        "verify",
+        "review-lens",
+        "review-refuter",
+        "review-validator",
+        "judgment-judge",
+    ] {
+        let role = find_specialist_agent(id).unwrap_or_else(|| panic!("missing role {id}"));
+        assert_eq!(role.mode.as_deref(), Some("subagent"));
+        assert_eq!(role.supported_agents, vec![Agent::OpenCode, Agent::Codex]);
+        assert!(!role.instructions.trim().is_empty());
+    }
     let nix = find_specialist_agent("nix").unwrap();
     assert_eq!(nix.name, "Nix");
     assert_eq!(nix.supported_agents, vec![Agent::OpenCode]);
     assert_eq!(nix.mode.as_deref(), Some("primary"));
     assert!(nix.instructions.contains("Organic Driven Development"));
     assert!(nix.instructions.contains("Skills"));
+    assert!(nix.instructions.contains("## Host: Phoenix"));
+    assert!(nix.instructions.contains("load the `phoenix` skill"));
+    assert!(nix.instructions.contains("phoenix-tasks"));
+    assert!(nix.instructions.contains("phoenix-debug"));
+    assert!(nix.instructions.contains("harness-exposed"));
+    assert!(nix.instructions.contains("`review-lens`"));
+    assert!(nix.instructions.contains("`judgment-judge`"));
     let skill_runner = find_specialist_agent("skill-runner").unwrap();
     assert_eq!(
         skill_runner.supported_agents,

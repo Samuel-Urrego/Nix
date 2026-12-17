@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.3.0 — Phoenix-aware agent stack
+
+### Added
+
+- Phoenix host awareness: read-only `phoenix:status` and `doctor` detection (`.phoenix/`, tasks/notes/settings, `PHOENIX_PROJECT_DIR`, `phoenix-tasks`/`phoenix-debug` registrations), reserved `phoenix-*` MCP ownership and preservation tests.
+- Bundled `phoenix` skill documenting every current Phoenix surface, agent-callable MCPs (`phoenix-tasks`, `phoenix-debug`), ownership boundaries, workflows and limits; `nix` primary prompt now includes `## Host: Phoenix`.
+- Deterministic RDD review transactions (`review:start|freeze|assess|finding|correct|validate|ack|status|list`) under the Nix home project state with one bounded correction and acknowledgement hash.
+- Judgment Day blind dual review (`judgment:start|record|fix|rejudge|status|list`) with two blind judges, at most two scoped fix/re-judgment rounds and deterministic escalation.
+- Bundled Nix-authored skills: `phoenix`, `rdd`, `judgment-day`, `work-unit-commits`, `branch-pr`, `chained-pr`, `comment-writer`, `cognitive-doc-design`, `blind-judge`.
+- Curated ECC catalog subset pinned to `affaan-m/ECC` (`rust-patterns`, `rust-testing`, `typescript-patterns`, `react-patterns`, `react-testing`, `frontend-patterns`, `fastapi-patterns`, `python-testing`, `security-review`, `verification-loop`, `e2e-testing`, `api-design`, `database-migrations`, `postgres-patterns`) plus `stack`, `workflow`, `phoenix` profiles and `skill:profiles`/`skill:profile`.
+- Managed review/engineering roles: `explore`, `worker`, `verify`, `review-lens`, `review-refuter`, `review-validator`, `judgment-judge`.
+- Unified safety diagnostics: `evaluate_sensitive_path`, `security:scan --root=. [--json]`, redacted secret findings, dangerous-command, wildcard shell-allow and unpinned-package rules.
+- Docs: `agents/phoenix-host.md`, `agents/review-transactions.md`, updated README/installation/release/support matrix/catalog docs.
+
+### Changed
+
+- Workspace version bumped to `0.3.0`.
+- Catalog expanded to 42 skills and 20 managed agents.
+- `phoenix-*` MCPs are rejected by Nix MCP lifecycle commands and preserved in adapter edits.
+
+### Tests
+
+- Core suites: Phoenix detection/MCP guard, review/Judgment Day engine, security scan, skill profiles; CLI integration journeys for Phoenix status/doctor, profiles, review, Judgment Day and security scan; TUI version/install journeys updated.

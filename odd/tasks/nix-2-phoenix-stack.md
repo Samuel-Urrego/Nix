@@ -17,14 +17,22 @@ Objective: turn the Rust Nix port into the Nix 2.0 agent stack that understands 
 
 ## Tasks
 
-- T1 S1-S4 Phoenix host: prompt section, bundled skill, detection/status/doctor, MCP guard, tests. Route: inline. Status: pending.
-- T2 S5 Skills and profiles: bundled workflow skills, ECC curated entries, skill profiles CLI/core, tests. Route: inline. Status: pending.
-- T3 S6-S7 Review + Judgment Day engine and CLI commands, tests. Route: inline. Status: pending.
-- T4 S8-S9 Security scan + role agents, tests. Route: inline. Status: pending.
-- T5 S10 Version/docs/release gate and commit. Route: inline. Status: pending.
+- T1 S1-S4 Phoenix host: prompt section, bundled skill, detection/status/doctor, MCP guard, tests. Route: inline. Status: done (commit `fdea17e` for ADR baseline + feature commit).
+  - Evidence: `crates/nix-core/src/phoenix.rs`, `skills/phoenix/SKILL.md`, prompt `## Host: Phoenix` in `crates/nix-core/assets/agents-catalog.json`, `phoenix:status`/doctor CLI, `phoenix_tests.rs` (4), CLI Phoenix test, reserved `phoenix-*` MCP guards.
+- T2 S5 Skills and profiles: bundled workflow skills, ECC curated entries, skill profiles CLI/core, tests. Route: inline. Status: done.
+  - Evidence: 9 new bundled skills under `skills/`, 14 pinned ECC entries + `phoenix`/`blind-judge` in `skills/catalog.rs`, profiles `stack`/`workflow`/`phoenix`, `skill:profiles`/`skill:profile`, `skills_tests` 9 passing, CLI profiles test.
+- T3 S6-S7 Review + Judgment Day engine and CLI commands, tests. Route: inline. Status: done.
+  - Evidence: `crates/nix-core/src/review.rs`, `crates/nix-ai/src/review_cli.rs`, `review:*` and `judgment:*` commands, `review_tests` 5 passing, CLI review/Judgment tests.
+- T4 S8-S9 Security scan + role agents, tests. Route: inline. Status: done.
+  - Evidence: `crates/nix-core/src/security_scan.rs`, `security:scan`, 7 new role agents in catalog (20 total), `security_scan_tests` 3 passing, agents tests, CLI security scan test.
+- T5 S10 Version/docs/release gate and commit. Route: inline. Status: done.
+  - Evidence: workspace version `0.3.0`; README/install/release/support matrix/CHANGELOG/skill/MCP/security docs; `cargo fmt --all -- --check` exit 0; `cargo clippy --locked --workspace --all-targets -- -D warnings` exit 0; `cargo test --workspace --locked` 108 tests green; `cargo build --release --locked`; `release:manifest` + `release:verify` exit 0; release binary `0.3.0`; actual Phoenix root `phoenix:status` detected `.phoenix/`, tasks/notes, `phoenix-tasks`/`phoenix-debug`; actual Phoenix `security:scan` 0 errors/4 warnings (warnings on existing user configs, no false dangerous-command from deny rules).
 
 ## Log
 
 - L1: "Okay estoy de acuerdo con lo que tu dices, pero la idea es que cuando uno instale Phoenix se pueda seleccionar que tambien se instala Nix, pero todo lo de la instalacion lo hacemos despues, para ver como hacemos ese Wizard, de momento, quiero que hagas eso de dejar a Nix al 100% actual que entienda que es Phoenix y que le metas todo lo de ECC y Gentle-ai. Sé ambicioso quiero que me entregues practicamente una version nueva de Nix, para empezar a usarla desde Phoenix y empezar a resolver las feats pendiente probar e ir mejorando los dos proyectos, necesito que todo quede perfecto y lo más importante sé ambicioso y perfeccionista"
 - L2 (evidence baseline): Rust port on `feat/rust-port` at `3b1882f`; `cargo test --workspace --locked` green (90 tests across core/CLI/TUI); ADR D2-D5 accepted in working tree.
 - L3 (scope decisions): installation wizard for Phoenix+Nix is explicitly deferred; implement Nix-side Phoenix awareness + approved ADD/ECC must-haves now; do not install all 328 ECC skills or 72 agents; never add a second installer/hook runtime/memory vault.
+- L4 (implementation): all five tasks implemented inline as one release unit; no user global config was mutated; user dirty `odd/tasks/npm-security-hardening.md`, `odd/tasks/web-asset-flow.md`, `.playwright-mcp/` untouched. Phoenix `security:scan` initially flagged permission deny patterns (`git push * --force`) as dangerous commands; fixed by excluding the `permission` matcher map from dangerous-command scanning and added regression coverage; re-scan shows 0 errors.
+- L5 (verification and release): final gate commands above all passed; 108 tests total: CLI 17, TUI 15, core agents 6, components 7, config 12, judgment 5, MCP 10, Phoenix 4, release 3, review 5, security scan 3, security 7, skills 9, workflows 5. Release gate verified. Task status: done.
+

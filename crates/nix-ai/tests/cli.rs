@@ -8,7 +8,7 @@ fn version_help_and_unknown_command() {
     for args in [vec!["--version"], vec!["-v"], vec!["version"]] {
         let output = fixture.run(&args);
         assert_eq!(output.code, 0);
-        assert_eq!(output.stdout.trim(), "0.2.1");
+        assert_eq!(output.stdout.trim(), "0.3.0");
     }
     let help = fixture.run(&["help"]);
     assert_eq!(help.code, 0);
@@ -193,7 +193,7 @@ fn skill_cli_lists_previews_installs_from_source_and_removes() {
     assert!(list.stdout.contains("- brag — Brag"));
     assert_eq!(
         list.stdout.matches("\n- ").count() + list.stdout.starts_with("- ") as usize,
-        19
+        42
     );
     assert!(list.stdout.contains(
         "https://github.com/latent-spaces/brag@069432cac935ed1895859df201c31436c07fb74e"
@@ -598,7 +598,7 @@ fn agent_cli_manages_specialists_and_scaffolds_project_agents() {
     let root = fixture.root_arg();
     let list = fixture.run(&["agent:list"]);
     assert_eq!(list.code, 0);
-    assert_eq!(list.stdout.matches("  [").count(), 13);
+    assert_eq!(list.stdout.matches("  [").count(), 20);
     assert!(list
         .stdout
         .contains("rust-specialist  Rust Specialist  [opencode, codex]"));
@@ -767,4 +767,309 @@ fn upgrade_cli_runs_configured_command_and_reports_missing_updater() {
     assert!(custom
         .stdout
         .contains("Upgrade finished. Confirm it with: nix-ai --version"));
+}
+
+#[test]
+fn phoenix_status_and_doctor_report_host_detection_read_only() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+    let empty = fixture.run(&["phoenix:status", &root]);
+    assert_eq!(empty.code, 0);
+    assert!(empty.stdout.contains("Detected: no"));
+    assert!(!fixture.run(&["doctor", &root]).stdout.contains("Phoenix:"));
+
+    write_file(
+        &fixture.root.join(".phoenix").join("tasks.md"),
+        "# Tareas\n",
+    );
+    write_file(&fixture.root.join(".phoenix").join("notes.md"), "scratch\n");
+    write_file(
+        &fixture.root.join("phoenix-settings.json"),
+        "{\"run\":[]}\n",
+    );
+    write_file(
+        &fixture.root.join("opencode.json"),
+        r#"{"mcp":{"phoenix-tasks":{"type":"local","command":["node","mcp-tasks.mjs"]}}}"#,
+    );
+    let status = fixture.run(&["phoenix:status", &root]);
+    assert_eq!(status.code, 0);
+    assert!(status.stdout.contains("Detected: yes"));
+    assert!(status.stdout.contains("Tasks board: .phoenix/tasks.md"));
+    assert!(status
+        .stdout
+        .contains("MCP: phoenix-tasks=registered, phoenix-debug=absent"));
+    let json_out = fixture.run(&["phoenix:status", &root, "--json"]);
+    assert_eq!(json_out.code, 0);
+    let parsed: serde_json::Value = serde_json::from_str(&json_out.stdout).unwrap();
+    assert_eq!(parsed["present"], serde_json::json!(true));
+    assert_eq!(parsed["mcpTasksRegistered"], serde_json::json!(true));
+    let doctor = fixture.run(&["doctor", &root]);
+    assert_eq!(doctor.code, 0);
+    assert!(doctor.stdout.contains("Phoenix: detected"));
+    assert!(doctor
+        .stdout
+        .contains("Run settings: phoenix-settings.json"));
+}
+
+#[test]
+fn skill_profiles_cli_lists_and_installs_bundled_profile() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+    let profiles = fixture.run(&["skill:profiles"]);
+    assert_eq!(profiles.code, 0);
+    assert!(profiles.stdout.contains("- stack — Recommended stack"));
+    assert!(profiles.stdout.contains("- workflow — Delivery workflow"));
+    assert!(profiles.stdout.contains("- phoenix — Phoenix host"));
+
+    let denied = fixture.run(&["skill:profile", "--name=phoenix", "--agent=codex", &root]);
+    assert_eq!(denied.code, 1);
+    assert!(denied.stderr.contains("--yes"));
+    let preview = fixture.run(&[
+        "skill:profile",
+        "--name=phoenix",
+        "--agent=codex",
+        &root,
+        "--preview",
+    ]);
+    assert_eq!(preview.code, 0);
+    assert!(preview.stdout.contains("- phoenix: install"));
+    assert!(!fixture.codex_user_skills().join("phoenix").exists());
+    let install = fixture.run(&[
+        "skill:profile",
+        "--name=phoenix",
+        "--agent=codex",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(install.code, 0, "stderr: {}", install.stderr);
+    assert!(install
+        .stdout
+        .contains("Installed/updated: 1; already-current: 0"));
+    assert!(fixture
+        .codex_user_skills()
+        .join("phoenix")
+        .join("SKILL.md")
+        .exists());
+    let again = fixture.run(&[
+        "skill:profile",
+        "--name=phoenix",
+        "--agent=codex",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(again.code, 0);
+    assert!(again.stdout.contains("already-current: 1"));
+    let unknown = fixture.run(&[
+        "skill:profile",
+        "--name=nope",
+        "--agent=codex",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(unknown.code, 1);
+    assert!(unknown.stderr.contains("Unknown skill profile: nope"));
+}
+
+#[test]
+fn review_cli_runs_bounded_transaction_and_reports_json() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+    let started = fixture.run(&[
+        "review:start",
+        "--title=Harden CLI contract",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(started.code, 0, "stderr: {}", started.stderr);
+    let id = started
+        .stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Started review: "))
+        .unwrap()
+        .trim()
+        .to_string();
+    assert!(started.stdout.contains("Next: freeze-candidate"));
+    let denied = fixture.run(&[
+        "review:freeze",
+        &format!("--id={id}"),
+        "--lineage=main",
+        "--revision=abc",
+        "--target=t",
+        &root,
+    ]);
+    assert_eq!(denied.code, 1);
+    assert!(denied.stderr.contains("--yes"));
+
+    let frozen = fixture.run(&[
+        "review:freeze",
+        &format!("--id={id}"),
+        "--lineage=main",
+        "--revision=abc123",
+        "--target=nix-core",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(frozen.code, 0, "stderr: {}", frozen.stderr);
+    let assessed = fixture.run(&[
+        "review:assess",
+        &format!("--id={id}"),
+        "--tier=high",
+        "--items=3,6",
+        "--lenses=risk,readability",
+        "--reason=public contract",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(assessed.code, 0, "stderr: {}", assessed.stderr);
+    let finding = fixture.run(&[
+        "review:finding",
+        &format!("--id={id}"),
+        "--severity=critical",
+        "--lens=risk",
+        "--location=src/cli.rs:10",
+        "--claim=unvalidated path accepted",
+        "--evidence-class=deterministic",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(finding.code, 0, "stderr: {}", finding.stderr);
+    assert!(finding.stdout.contains("Recorded finding: F1"));
+    assert!(finding.stdout.contains("Next: apply-correction"));
+    let corrected = fixture.run(&[
+        "review:correct",
+        &format!("--id={id}"),
+        "--summary=validate path",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(corrected.code, 0, "stderr: {}", corrected.stderr);
+    assert!(corrected.stdout.contains("Next: validate-correction"));
+    let validated = fixture.run(&[
+        "review:validate",
+        &format!("--id={id}"),
+        "--finding=F1",
+        "--verified=yes",
+        "--evidence=guard test passes",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(validated.code, 0, "stderr: {}", validated.stderr);
+    assert!(validated.stdout.contains("Next: acknowledge"));
+    let ack = fixture.run(&["review:ack", &format!("--id={id}"), &root, "--yes"]);
+    assert_eq!(ack.code, 0, "stderr: {}", ack.stderr);
+    assert!(ack.stdout.contains("Review acknowledged:"));
+    assert!(ack.stdout.contains("Acknowledgement: "));
+    let status = fixture.run(&["review:status", &format!("--id={id}"), &root, "--json"]);
+    assert_eq!(status.code, 0);
+    let parsed: serde_json::Value = serde_json::from_str(&status.stdout).unwrap();
+    assert_eq!(parsed["state"], serde_json::json!("ready"));
+    assert_eq!(parsed["nextStep"], serde_json::json!("complete"));
+    assert_eq!(
+        parsed["findings"][0]["severity"],
+        serde_json::json!("critical")
+    );
+    let list = fixture.run(&["review:list", &root, "--json"]);
+    assert_eq!(list.code, 0);
+    let parsed: serde_json::Value = serde_json::from_str(&list.stdout).unwrap();
+    assert_eq!(parsed.as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn judgment_day_cli_runs_blind_review_and_scoped_rejudgment() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+    let started = fixture.run(&["judgment:start", "--title=Split billing", &root, "--yes"]);
+    assert_eq!(started.code, 0, "stderr: {}", started.stderr);
+    let id = started
+        .stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("Started Judgment Day: "))
+        .unwrap()
+        .trim()
+        .to_string();
+    let findings = r#"[{"severity":"critical","location":"src/billing.rs:9","claim":"unvalidated amount","evidenceClass":"deterministic"}]"#;
+    let a = fixture.run(&[
+        "judgment:record",
+        &format!("--id={id}"),
+        "--judge=a",
+        &format!("--findings-json={findings}"),
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(a.code, 0, "stderr: {}", a.stderr);
+    assert!(a.stdout.contains("Status: collecting"));
+    let b = fixture.run(&[
+        "judgment:record",
+        &format!("--id={id}"),
+        "--judge=b",
+        &root,
+        "--clean",
+        "--yes",
+    ]);
+    assert_eq!(b.code, 0, "stderr: {}", b.stderr);
+    assert!(b.stdout.contains("Status: awaiting-fix"));
+    let fix = fixture.run(&[
+        "judgment:fix",
+        &format!("--id={id}"),
+        "--summary=validate amount",
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(fix.code, 0, "stderr: {}", fix.stderr);
+    assert!(fix.stdout.contains("Status: rejudging"));
+    let resolution = r#"[{"id":"JD-A-001","outcome":"verified"}]"#;
+    let ra = fixture.run(&[
+        "judgment:rejudge",
+        &format!("--id={id}"),
+        "--judge=a",
+        &format!("--resolutions-json={resolution}"),
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(ra.code, 0, "stderr: {}", ra.stderr);
+    let rb = fixture.run(&[
+        "judgment:rejudge",
+        &format!("--id={id}"),
+        "--judge=b",
+        &format!("--resolutions-json={resolution}"),
+        &root,
+        "--yes",
+    ]);
+    assert_eq!(rb.code, 0, "stderr: {}", rb.stderr);
+    assert!(rb.stdout.contains("Status: completed"));
+    let status = fixture.run(&["judgment:status", &format!("--id={id}"), &root, "--json"]);
+    assert_eq!(status.code, 0);
+    let parsed: serde_json::Value = serde_json::from_str(&status.stdout).unwrap();
+    assert_eq!(parsed["status"], serde_json::json!("completed"));
+    assert_eq!(parsed["round"], serde_json::json!(2));
+    let list = fixture.run(&["judgment:list", &root]);
+    assert_eq!(list.code, 0);
+    assert!(list.stdout.contains(&id));
+}
+
+#[test]
+fn security_scan_cli_reports_findings_and_clean_exit_codes() {
+    let fixture = Fixture::new();
+    let root = fixture.root_arg();
+    write_file(&fixture.root.join("AGENTS.md"), "Use pinned commands.\n");
+    let clean = fixture.run(&["security:scan", &root]);
+    assert_eq!(clean.code, 0, "stderr: {}", clean.stderr);
+    assert!(clean.stdout.contains("Security scan"));
+    assert!(clean.stdout.contains("0 error(s), 0 warning(s)"));
+
+    write_file(
+        &fixture.root.join("opencode.json"),
+        r#"{"permission":{"bash":{"*":"allow"}},"mcp":{"x":{"password":"super-secret-value-12345"}},"hooks":{"PreToolUse":"rm -rf /"}}"#,
+    );
+    let failed = fixture.run(&["security:scan", &root]);
+    assert_eq!(failed.code, 1);
+    assert!(failed.stdout.contains("[error] secret-like-value"));
+    assert!(failed.stdout.contains("[error] dangerous-command"));
+    assert!(failed.stdout.contains("[warning] broad-shell-allow"));
+    assert!(!failed.stdout.contains("super-secret-value-12345"));
+    let json_out = fixture.run(&["security:scan", &root, "--json"]);
+    assert_eq!(json_out.code, 1);
+    let parsed: serde_json::Value = serde_json::from_str(&json_out.stdout).unwrap();
+    assert_eq!(parsed["errorCount"], serde_json::json!(2));
+    assert_eq!(parsed["warningCount"], serde_json::json!(1));
 }

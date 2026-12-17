@@ -442,7 +442,7 @@ fn agent_detection_requires_observed_config_or_cli_evidence() {
     let metadata = nix_core::system::project_metadata();
     assert_eq!(metadata.name, "Nix");
     assert_eq!(metadata.package_name, "nix-ai-stack");
-    assert_eq!(metadata.version, "0.2.1");
+    assert_eq!(metadata.version, "0.3.0");
     assert_eq!(metadata.runtime, "Rust (single native binary)");
     assert_eq!(metadata.package_manager, "cargo / GitHub Releases");
 }

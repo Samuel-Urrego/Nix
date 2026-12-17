@@ -548,7 +548,7 @@ fn update_flow_shows_versions_and_reports_success_failure_and_unresolved_target(
     let mut success = ScriptedDriver::new(100).with_selects(&[1, 0, 3]);
     run(&success_env, &mut success, &options);
     let text = &success.transcript;
-    assert!(text.contains("Current version: 0.2.1"));
+    assert!(text.contains("Current version: 0.3.0"));
     assert!(text.contains("Target version: 9.9.9"));
     assert!(text.contains("Command: exit 0"));
     assert!(text.contains("Upgrade finished. Confirm it with: nix-ai --version"));

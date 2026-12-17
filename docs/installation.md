@@ -115,14 +115,49 @@ The install writes only to the global Codex user-skill directory:
 
 Mutating actions require `--yes`. Nix refuses to overwrite an unowned target or content it does not manage.
 
+## Phoenix host awareness
+
+When Nix runs inside Phoenix, inspect the host read-only:
+
+```powershell
+nix-ai phoenix:status --root=. [--json]
+nix-ai doctor --root=.
+```
+
+It reports `.phoenix/tasks.md`, `.phoenix/notes.md`, `phoenix-settings.json`, `PHOENIX_PROJECT_DIR`, and `phoenix-tasks`/`phoenix-debug` MCP registrations. Nix reserves `phoenix-*` MCP names and preserves them across its own `opencode.json` edits; it never edits Phoenix project state. Install the bundled Phoenix guide when you want the agent to know the current host surface:
+
+```powershell
+nix-ai skill:profile --name=phoenix --agent=opencode --root=. --preview
+nix-ai skill:profile --name=phoenix --agent=opencode --root=. --yes
+```
+
+Use the `phoenix` skill from any OpenCode/Codex session hosted by Phoenix; it maps chat, editor, preview, component catalog, Git, Parallel, Worktrees, Android, Debug/`phoenix-debug`, Database, Skills, Run, Notes, Terminal and Tasks/`phoenix-tasks`.
+
 ## Optional global setup
 
-Security hooks are opt-in and advisory, not a sandbox:
+Security hooks are opt-in and advisory, not a sandbox; the static scan and sensitive-path policy are read-only diagnostics:
 
 ```powershell
 nix-ai security:hooks --action=preview --root=.
 nix-ai security:hooks --action=install --root=. --yes
+nix-ai security:scan --root=. [--json]
 ```
+
+Curated skill profiles (`stack`, `workflow`, `phoenix`):
+
+```powershell
+nix-ai skill:profiles
+nix-ai skill:profile --name=stack --agent=opencode --root=. --preview
+```
+
+Deterministic review transactions and Judgment Day:
+
+```powershell
+nix-ai review:start --title="Harden CLI contract" --root=. --yes
+nix-ai judgment:start --title="Blind review" --root=. --yes
+```
+
+See [RDD review and Judgment Day contracts](../agents/review-transactions.md) and [Phoenix host integration](../agents/phoenix-host.md) for the full state machine and MCP boundaries.
 
 Enable SDD and/or TDD independently:
 
@@ -160,9 +195,13 @@ Codex custom slash prompts are deprecated upstream and are not used. Codex recei
 
 ```powershell
 nix-ai doctor --root=.
+nix-ai phoenix:status --root=. [--json]
 nix-ai component --action=list-backups --component=skill.nix-core --root=.
 nix-ai security:hooks --action=status --root=.
+nix-ai security:scan --root=. [--json]
 nix-ai workflow:status
+nix-ai review:list --root=. [--json]
+nix-ai judgment:list --root=. [--json]
 nix-ai mcp:status --root=.
 nix-ai agent:status --root=.
 nix-ai skill:status --root=.

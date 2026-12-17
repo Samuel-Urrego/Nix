@@ -106,12 +106,18 @@ Removal deletes only files whose bytes match the Nix-managed build and the exact
 
 A block message names the rule and the matched target or statement. There is no hidden auto-approval and no global bypass. To proceed, inspect the command, narrow the target or scope the SQL, and submit the corrected command again. If the corrected command is still intentionally broad, run it outside the agent with ordinary operating-system safeguards.
 
+## Unified safety diagnostics (`0.3.0`)
+
+- Sensitive-path policy: `evaluate_sensitive_path` denies read/edit of `.ssh`, `.env*`, private keys/certificates (`.pem`, `.key`, `.p12`, `.pfx`), `.aws/credentials`, GitHub hosts files, `.credentials`, `secrets/` and `credentials.json`.
+- Static scan: `nix-ai security:scan --root=. [--json]` scans agent-facing surfaces (`.phoenix`, `.opencode`, `.codex`, `.claude`, `.agents`, `skills`, `opencode.json(c)`, `.mcp.json`, `AGENTS.md`, `CLAUDE.md`, `phoenix-settings.json`, global OpenCode/Codex configs) for secret-like values (redacted), dangerous shell commands, wildcard shell allows and unpinned `@latest` references.
+- Exit status is non-zero when any error-severity finding exists; warnings report separately. Diagnostics are static/advisory, not a sandbox.
+
 ## Release compatibility
 
 - Windows 10/11 is the only verified platform for v1.
 - OpenCode and Codex are the only verified agents.
 - The release manifest checksums cover the staged `dist/` tree; they do not sign hooks, inspect hook behavior, or prove authenticity.
-- Hook installation remains project-local and opt-in in every release. Checksums do not change the threat model or enable hooks by default.
+- Hook installation remains global user-scope and opt-in in every release. Checksums do not change the threat model or enable hooks by default.
 
 See [the support matrix](../docs/support-matrix.md) and [release and compatibility](../docs/release.md).
 
@@ -126,7 +132,7 @@ Deterministic tests cover:
 - unscoped versus scoped SQL,
 - encoded PowerShell and malformed payloads,
 - Codex and both OpenCode event adapters, including allow, block, unsupported, and runtime-failure mappings,
-- project-local install, idempotent reinstall, and removal that preserves user-owned entries.
+- global user-scope install, idempotent reinstall, and removal that preserves user-owned entries; sensitive-path policy and static scan tests cover secrets/dangerous hooks/permission warnings in `crates/nix-core/tests/security_scan_tests.rs`.
 
 Known gaps:
 

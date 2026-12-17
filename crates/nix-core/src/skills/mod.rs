@@ -6,7 +6,9 @@ pub mod installer;
 pub use authoring::{
     scaffold_global_skill, scaffold_project_agent_skill, scaffold_project_skill, ScaffoldResult,
 };
-pub use catalog::{find_skill_entry, skill_catalog};
+pub use catalog::{
+    find_skill_entry, find_skill_profile, skill_catalog, skill_profiles, SkillProfile,
+};
 pub use contracts::{
     describe_skill_source, SkillCatalogEntry, SkillDependency, SkillFileMap, SkillInstallPaths,
     SkillSource,

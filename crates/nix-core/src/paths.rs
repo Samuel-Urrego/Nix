@@ -175,6 +175,15 @@ impl Environment {
         self.project_state_directory(project_root).join("ideas")
     }
 
+    pub fn project_reviews_directory(&self, project_root: &Path) -> PathBuf {
+        self.project_state_directory(project_root).join("reviews")
+    }
+
+    pub fn project_judgment_directory(&self, project_root: &Path) -> PathBuf {
+        self.project_state_directory(project_root)
+            .join("judgment-day")
+    }
+
     pub fn opencode_config_directory(&self) -> PathBuf {
         let config_home = match self.get_trimmed("XDG_CONFIG_HOME") {
             Some(value) => absolute_path(Path::new(value)),

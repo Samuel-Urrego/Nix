@@ -12,7 +12,7 @@ Nix can preview, install, update, diagnose, and remove five global MCP servers w
 
 ## Target files and scope
 
-All integrations are **global user-scope**. Nix never edits a project-local `.opencode` or `.codex` directory.
+All integrations are **global user-scope**. Nix never edits a project-local `.opencode` or `.codex` directory. `phoenix-tasks` and `phoenix-debug` (and the `phoenix-*` prefix generally) are Phoenix-owned and reserved: Nix preview/install/update/remove refuse those names and preserve existing Phoenix entries when editing OpenCode config.
 
 | Agent | File | Shape |
 |-------|------|-------|

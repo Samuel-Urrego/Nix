@@ -2,18 +2,18 @@ mod support;
 
 use nix_core::paths::Agent;
 use nix_core::skills::{
-    adopt_skill, find_skill_entry, get_skill_status, global_skill_target_path, install_skill,
-    local_skill_files, preview_skill, preview_skill_adoption, remove_skill, scaffold_global_skill,
-    scaffold_project_agent_skill, scaffold_project_skill, skill_catalog, update_skill,
-    SkillAdoptionAction, SkillDependency, SkillInstallState, SkillInstallerOptions,
-    SkillPlanAction, SkillSource,
+    adopt_skill, find_skill_entry, find_skill_profile, get_skill_status, global_skill_target_path,
+    install_skill, local_skill_files, preview_skill, preview_skill_adoption, remove_skill,
+    scaffold_global_skill, scaffold_project_agent_skill, scaffold_project_skill, skill_catalog,
+    skill_profiles, update_skill, SkillAdoptionAction, SkillDependency, SkillInstallState,
+    SkillInstallerOptions, SkillPlanAction, SkillSource,
 };
 use support::{test_context, write_file};
 
 #[test]
 fn skill_catalog_declares_requested_skills_with_provenance() {
     let catalog = skill_catalog();
-    assert_eq!(catalog.len(), 19);
+    assert_eq!(catalog.len(), 42);
     let ids: Vec<&str> = catalog.iter().map(|entry| entry.id.as_str()).collect();
     for id in [
         "brag",
@@ -27,6 +27,24 @@ fn skill_catalog_declares_requested_skills_with_provenance() {
         "craft-assets",
         "rust-stack",
         "startup-tank",
+        "phoenix",
+        "rdd",
+        "judgment-day",
+        "work-unit-commits",
+        "branch-pr",
+        "chained-pr",
+        "comment-writer",
+        "cognitive-doc-design",
+        "blind-judge",
+        "rust-patterns",
+        "react-patterns",
+        "fastapi-patterns",
+        "security-review",
+        "verification-loop",
+        "e2e-testing",
+        "api-design",
+        "database-migrations",
+        "postgres-patterns",
     ] {
         assert!(ids.contains(&id), "missing {id}");
     }
@@ -56,6 +74,55 @@ fn skill_catalog_declares_requested_skills_with_provenance() {
         }
     }
     assert!(local_skill_files(&std::path::PathBuf::from("does-not-exist")).is_err());
+}
+
+#[test]
+fn curated_profiles_select_stack_workflow_and_phoenix_sets() {
+    let profiles = skill_profiles();
+    assert_eq!(profiles.len(), 3);
+    let stack = find_skill_profile("stack").unwrap();
+    assert!(stack.skill_ids.contains(&"rust-patterns"));
+    assert!(stack.skill_ids.contains(&"react-patterns"));
+    assert!(stack.skill_ids.contains(&"security-review"));
+    assert!(stack.skill_ids.contains(&"python-fastapi"));
+    for id in stack.skill_ids {
+        assert!(
+            find_skill_entry(id).is_some(),
+            "stack profile has missing {id}"
+        );
+    }
+    let workflow = find_skill_profile("workflow").unwrap();
+    for id in [
+        "rdd",
+        "judgment-day",
+        "work-unit-commits",
+        "branch-pr",
+        "chained-pr",
+    ] {
+        assert!(
+            workflow.skill_ids.contains(&id),
+            "workflow profile missing {id}"
+        );
+    }
+    assert_eq!(
+        find_skill_profile("phoenix").unwrap().skill_ids,
+        &["phoenix"]
+    );
+    assert!(find_skill_profile("unknown").is_none());
+
+    let ctx = test_context();
+    let options = SkillInstallerOptions::default();
+    let plan = preview_skill(&ctx.env, &ctx.root, "phoenix", Agent::Codex, &options).unwrap();
+    assert_eq!(plan.action, SkillPlanAction::Install);
+    assert!(!plan.network);
+    install_skill(&ctx.env, &ctx.root, "phoenix", Agent::Codex, &options).unwrap();
+    let text = std::fs::read_to_string(
+        global_skill_target_path(&ctx.env, Agent::Codex, "phoenix").join("SKILL.md"),
+    )
+    .unwrap();
+    assert!(text.contains("phoenix-tasks"));
+    assert!(text.contains("phoenix-debug"));
+    assert!(text.contains("Component catalog"));
 }
 
 #[test]
