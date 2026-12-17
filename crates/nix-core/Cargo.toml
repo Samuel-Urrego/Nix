@@ -1,0 +1,20 @@
+[package]
+name = "nix-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+regex.workspace = true
+include_dir.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]

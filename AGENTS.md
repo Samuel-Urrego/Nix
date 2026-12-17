@@ -13,10 +13,11 @@ Nix is a personal AI stack for disciplined software delivery. Its core foundatio
 
 ## Project layout
 
-- `C:\Proyectos\Nix\src` — runtime implementation
-- `C:\Proyectos\Nix\skills` — reusable project skills
-- `C:\Proyectos\Nix\agents` — agent catalogs, role definitions, and specialization plans
-- `C:\Proyectos\Nix\docs` — architecture, conventions, and planning docs
+- `crates/nix-core` — Rust core library (config, reviewers, skills, agents, MCP, workflows, judgment, security, release)
+- `crates/nix-ai` — native `nix-ai` CLI binary and TUI
+- `skills/` — bundled project skills and templates embedded into the binary
+- `agents/` — agent catalogs, role definitions, and specialization plans
+- `docs/` — architecture, conventions, installation, release, and planning docs
 
 ## Skill creation rule
 

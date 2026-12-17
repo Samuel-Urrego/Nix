@@ -54,15 +54,15 @@ These are not side features. They are the spine of the stack.
 
 ## What Nix is building
 
-Nix is a TypeScript CLI prototype. The directories below show the current implementation; future workflow modules remain part of the product direction, not delivered features.
+Nix is a Rust workspace: `nix-core` owns the stack logic and `nix-ai` ships the single native CLI/TUI binary. No Node.js or npm runtime is required to run the CLI.
 
 ```text
 agents/              # Agent, architecture, reviewer, and skill guidance
-docs/                # Roadmap and planning artifacts; approved issue briefs will live here
-skills/              # Reusable project skills and templates
-src/
-├── cli/             # Current CLI commands and entry point
-└── core/            # Architecture, config, contracts, reviewers, stack heuristics, and system helpers
+docs/                # Roadmap, ADRs, installation, release, and compatibility docs
+skills/              # Bundled project skills and templates embedded into the binary
+crates/
+├── nix-core/        # Architecture, config, contracts, reviewers, stack heuristics, security, MCP, skills, agents, workflows
+└── nix-ai/          # CLI commands, renderers, TUI, and interactive keyboard driver
 ```
 
 ## Design principles
@@ -77,23 +77,26 @@ src/
 
 ## Current status
 
-Nix is an early CLI prototype and a user-scope AI stack. It currently provides a configuration TUI, global installation and lifecycle management for the Apache-2.0 Nix Core Codex skill, opt-in global destructive-operation safeguards for Codex and OpenCode, independently configurable SDD and TDD workflows with resumable project-keyed records under the Nix home, a workflow command catalog (`/new-feat`, `/refactor`, `/new-idea`) with global OpenCode commands and Codex user skills, optional global MCP integrations (Playwright, CodeGraph, Engram, and REA), a pinned stack-aware skill catalog with seven external skills, an isolated blind-judge idea-evaluation engine, configuration initialization, a doctor report, reviewer listing and heuristic reviewer reports, architecture recommendations, and a checksum-verified release manifest with an end-to-end lifecycle test suite. The public `stack:scan` command has been removed; repository-scanning heuristics remain an internal dependency of the prototype reviewer command and are not a supported standalone feature.
+Nix is a Rust CLI and user-scope AI stack. It provides a configuration TUI, global installation and lifecycle management for the Apache-2.0 Nix Core Codex skill, opt-in global destructive-operation safeguards for Codex and OpenCode, independently configurable SDD and TDD workflows with resumable project-keyed records under the Nix home, a workflow command catalog (`/new-feat`, `/refactor`, `/new-idea`, `/new-project`, `/araxys`, `/security-audit`, `/new-startup`) with global OpenCode commands and Codex user skills, 13 globally managed specialist agents, 19 catalog skills (7 pinned external Git skills plus 12 bundled skills embedded into the binary), 5 optional global MCP integrations (Playwright, CodeGraph, Engram, REA, and Context7), an isolated blind-judge idea-evaluation engine, configuration initialization, a doctor report, reviewer listing and heuristic reviewer reports, architecture recommendations, and a checksum-verified release manifest with an end-to-end lifecycle test suite. The public `stack:scan` command has been removed; repository-scanning heuristics remain an internal dependency of the reviewer command and are not a supported standalone feature.
+
+The original TypeScript/npm prototype was ported with feature parity and retired; the Rust workspace is the only supported implementation.
 
 Nix owns its state under a single global home: `NIX_AI_HOME` when set, otherwise `%APPDATA%\\Nix AI Stack` on Windows or `$XDG_CONFIG_HOME/nix-ai` (falling back to `~/.config/nix-ai`) elsewhere. Stack state, configuration, managed records, backups, project workflow records, and idea records live there. Agent surfaces are also global: OpenCode uses `~/.config/opencode`, and Codex uses `$CODEX_HOME` or `~/.codex`, with user skills at `~/.agents/skills`. Nix preserves existing configuration and refuses to overwrite unmanaged targets. Codex custom slash prompts are deprecated upstream and are not used; Codex receives workflow skills instead. Additional agent adapters and AI-backed review workflows are not implemented yet. Security hooks are global, opt-in advisory safeguards for Windows shells; they are not a sandbox. External skills are installed from pinned upstream commits and are not vendored in this repository. The blind-judge engine enforces context isolation but is not a process sandbox; it is available through `/new-idea` and `workflow:command`. Release checksums detect corruption and drift but are not a signature; digital signing is not implemented. See [the installation guide](docs/installation.md), [the release and compatibility guide](docs/release.md), [the support matrix](docs/support-matrix.md), [the component catalog](agents/component-catalog.md), [the security hook model](agents/security-hooks.md), [the workflow model](agents/workflows.md), [the workflow command catalog](agents/command-catalog.md), [the skill catalog](agents/skill-catalog.md), and [the blind-judge protocol](agents/blind-judge.md) for supported behavior and limits.
 
 ## Getting started
 
 ```powershell
-npm install --global nix-ai-stack
+cargo build --release --locked
+# Put target\release\nix-ai.exe on PATH, then:
 nix-ai
 ```
 
-`nix-ai` without arguments opens the configuration TUI. Node.js 20.11+ and npm are required; OpenCode and Codex are the supported targets. See [the installation guide](docs/installation.md) for prerequisites, `nix-ai upgrade`, and cleanup.
+Prebuilt release binaries are distributed through GitHub Releases with a SHA-256 manifest; see [the installation guide](docs/installation.md) for both install paths. `nix-ai` without arguments opens the configuration TUI. No Node.js or npm runtime is needed for the CLI; OpenCode and Codex are the supported targets. Some optional skills and MCP servers declare their own Node.js/npm or Git prerequisites.
 
 ### Quick path
 
-1. Install Node.js 20.11+ (npm ships with it).
-2. Run `npm install --global nix-ai-stack`.
+1. Install or build the native `nix-ai.exe` binary and put it on `PATH`.
+2. Run `nix-ai --version` to confirm the binary works.
 3. Run `nix-ai` and choose Codex and/or OpenCode in the TUI, then preview and install the specialists, skills, and commands you want.
 4. Configure optional MCPs and SDD/TDD from the TUI; security hooks remain separately opt-in.
 5. Verify the installation with `nix-ai doctor`.
@@ -115,16 +118,18 @@ Command-line lifecycle actions remain available for automation. The TUI is the r
 | Brand and vision | Ready |
 | Architecture foundation | Ready |
 | Agent and skill conventions | Ready |
-| TypeScript CLI prototype | Available; see the commands above |
+| Rust CLI (`nix-core` + `nix-ai`) | Available; single native binary, no Node/npm runtime |
+| Legacy TypeScript/npm prototype | Retired after Rust parity port |
 | Public `stack:scan` command | Removed; internal heuristics remain for `reviewers:run` |
 | Codex Nix Core skill lifecycle | Available; installed under `~/.agents/skills/nix-core` |
 | Global destructive-operation safeguards | Available for Codex and OpenCode; opt-in, Windows shells only |
 | Optional SDD/TDD workflows | Available as independent settings with resumable project-keyed records under the Nix home; execution is exposed through the workflow command catalog |
-| Workflow command catalog | `/new-feat` (SDD), `/refactor` (TDD), `/new-idea` (blind-judge), `/new-project` (project skill/agent generator), `/araxys` (consumer-only integration), and `/security-audit` (coverage-first audit); CLI executor, global OpenCode commands, and Codex user skills |
-| Optional MCP integrations | Playwright, CodeGraph, and Engram available globally for OpenCode and Codex via CLI |
-| Stack-aware skill catalog | Seven external skills pinned by commit, installed globally for OpenCode and Codex; compatibility matrix and authoring path available |
+| Workflow command catalog | `/new-feat` (SDD), `/refactor` (TDD), `/new-idea` (blind-judge), `/new-project` (project skill/agent generator), `/araxys` (consumer-only integration), `/security-audit` (coverage-first audit), and `/new-startup` (investor-panel evaluation); CLI executor, global OpenCode commands, and Codex user skills |
+| Specialist agent catalog | 13 globally managed agents (orchestrator, skill runner, stack advisors, and language/domain specialists) for OpenCode and Codex |
+| Optional MCP integrations | Playwright, CodeGraph, Engram, REA, and Context7 available globally for OpenCode and Codex via CLI |
+| Skill catalog | 19 catalog skills: 7 pinned external Git skills plus 12 bundled skills embedded into the binary; global OpenCode and Codex targets |
 | Blind-judge idea evaluation | Isolated pro/con groups, five neutral evaluators, bounded synthesis, audit hashes, and a project skill; available through `/new-idea` and `workflow:command` |
-| Release packaging and checksums | SHA-256 manifest for `dist/`, verify command, compatibility contract, and `npm run release:check`; signing not implemented |
+| Release packaging and checksums | SHA-256 manifest for a staged `dist/`, verify command, compatibility contract, and the Cargo release gate (`cargo fmt`, `cargo clippy`, `cargo test`, release build); signing not implemented |
 | Additional agent adapters | Not implemented |
 
 ## Documentation

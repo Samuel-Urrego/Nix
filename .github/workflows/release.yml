@@ -6,47 +6,62 @@ on:
       - "v*"
 
 jobs:
-  publish:
-    # The verified platform for v1 is Windows; the published package itself is
-    # platform-neutral TypeScript, but the suite is only proven here.
+  release:
+    # Windows is the only verified platform for this release.
     runs-on: windows-latest
     permissions:
-      contents: read
-      id-token: write
+      contents: write
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: "22.14.0"
-          package-manager-cache: false
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install npm with trusted publishing support
-        run: npm install --global npm@11.21.1
-
-      - name: Verify npm trusted publishing prerequisites
+      - name: Install Rust toolchain with fmt and clippy
         shell: pwsh
         run: |
-          $npmVersion = (npm --version).Trim()
-          if ([version]$npmVersion -lt [version]"11.5.1") {
-            throw "npm $npmVersion is below the minimum version required for trusted publishing (11.5.1)."
-          }
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify the tag matches the package version
+      - name: Verify the tag matches the workspace version
         shell: pwsh
         run: |
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $match = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          if (-not $match) { throw "Could not read version from Cargo.toml." }
+          $version = $match.Matches[0].Groups[1].Value
           if ("v$version" -ne "${{ github.ref_name }}") {
-            throw "Tag ${{ github.ref_name }} does not match package version v$version. Update package.json before tagging."
+            throw "Tag ${{ github.ref_name }} does not match workspace version v$version. Update Cargo.toml before tagging."
           }
 
-      # npm publish runs prepublishOnly (typecheck + full test suite) and then
-      # prepack (build), so a failing suite blocks the release here.
-      - name: Publish to npm
-        run: npm publish
+      - name: Run the Rust release gate
+        shell: pwsh
+        run: |
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --workspace --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage the release binary and verify its SHA-256 manifest
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item .\target\release\nix-ai.exe .\dist\nix-ai.exe -Force
+          .\target\release\nix-ai.exe release:manifest --root=. --dist=dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\target\release\nix-ai.exe release:verify --root=. --dist=dist --manifest=dist/release-manifest.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish GitHub Release artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${{ github.ref_name }}" --json tagName *> $null
+          if ($LASTEXITCODE -eq 0) {
+            throw "Release ${{ github.ref_name }} already exists; published releases are immutable."
+          }
+          gh release create "${{ github.ref_name }}" dist/nix-ai.exe dist/release-manifest.json --title "Nix ${{ github.ref_name }}" --notes "Native Rust release for ${{ github.ref_name }}. Verify nix-ai.exe against release-manifest.json before use."
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

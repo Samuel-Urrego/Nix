@@ -1,6 +1,6 @@
 # Optional MCP integrations
 
-Nix can preview, install, update, diagnose, and remove four global MCP servers without touching unrelated configuration. Every integration is selected independently and writes only to the selected agent's global config.
+Nix can preview, install, update, diagnose, and remove five global MCP servers without touching unrelated configuration. Every integration is selected independently and writes only to the selected agent's global config.
 
 | Integration | Purpose | Network | Credentials | Prerequisite |
 |-------------|---------|---------|-------------|--------------|
@@ -8,6 +8,7 @@ Nix can preview, install, update, diagnose, and remove four global MCP servers w
 | `codegraph` | Call graphs, code relationships, and impact analysis | None | None written | `@astudioplus/codegraph-mcp` installed in the project |
 | `engram` | Persistent project memory across sessions | None | None written | `engram` available on `PATH` |
 | `rea` | Evidence-backed reverse engineering across binaries, applications, and runtime behavior | First run downloads the pinned npm package | None required | Node.js 22.23.4+, 24.22.1+, or 26.12.1+ and `npx` |
+| `context7` | Current library documentation lookup through Context7 | First run may download the npm package | None written | Node.js with `npx` |
 
 ## Target files and scope
 
@@ -15,10 +16,10 @@ All integrations are **global user-scope**. Nix never edits a project-local `.op
 
 | Agent | File | Shape |
 |-------|------|-------|
-| OpenCode | `<opencode-config-directory>/opencode.jsonc` when present, otherwise `opencode.json` | `mcp.servers.<id>` (OpenCode V2) |
+| OpenCode | `<opencode-config-directory>/opencode.json` | `mcp.servers.<id>` (OpenCode V2), preserving legacy `mcp.<id>` entries |
 | Codex | `<codex-home>/config.toml` | `[mcp_servers.<id>]` |
 
-OpenCode config is parsed as JSONC when the target is `.jsonc`; comments and unrelated settings are preserved. Malformed JSON is diagnosed as invalid and is never overwritten. Legacy `mcp.<id>` entries keep their legacy shape; an existing `mcp.servers` object keeps the V2 shape. A new config uses `mcp.servers`.
+OpenCode config is parsed as JSONC; comments and unrelated settings are preserved. Malformed JSON is diagnosed as invalid and is never overwritten. Legacy `mcp.<id>` entries keep their legacy shape; an existing `mcp.servers` object keeps the V2 shape. A new config uses `mcp.servers`.
 
 The Codex adapter edits only the matching `[mcp_servers.<id>]` section. Comments, keys, and other sections outside that block are preserved byte-for-byte. Duplicate managed sections are rejected. The adapter does not parse unrelated TOML features.
 
@@ -78,9 +79,13 @@ Removal deletes only the Nix-managed entry and its ownership record. Other serve
 
 These integrations require no credentials. Nix never writes literal secrets. If a future integration needs a token, the catalog must reference it as an environment placeholder (for example `{env:MCP_API_KEY}` for OpenCode) and declare the variable name in its credential policy; the value stays in the user's environment.
 
+## Implementation
+
+The catalog and adapters live under `crates/nix-core/src/mcp/` (`catalog.rs`, `adapters.rs`, `jsonc.rs`, `service.rs`, `state.rs`); CLI rendering lives in `crates/nix-ai/src/cli.rs`.
+
 ## Current limits
 
 - Only OpenCode and Codex global configuration is supported.
-- Playwright package download happens on first server start; Nix does not prefetch it or install browsers.
+- Playwright, REA, and Context7 package downloads happen on first server start; Nix does not prefetch them or install browsers.
 - The Codex adapter performs narrow section editing, not full TOML parsing.
 - `mcp:status` checks configuration and prerequisites, not a live MCP handshake.

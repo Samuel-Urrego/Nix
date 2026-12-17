@@ -110,7 +110,7 @@ A block message names the rule and the matched target or statement. There is no 
 
 - Windows 10/11 is the only verified platform for v1.
 - OpenCode and Codex are the only verified agents.
-- The release manifest checksums cover the built `dist/` tree; they do not sign hooks, inspect hook behavior, or prove authenticity.
+- The release manifest checksums cover the staged `dist/` tree; they do not sign hooks, inspect hook behavior, or prove authenticity.
 - Hook installation remains project-local and opt-in in every release. Checksums do not change the threat model or enable hooks by default.
 
 See [the support matrix](../docs/support-matrix.md) and [release and compatibility](../docs/release.md).

@@ -48,7 +48,7 @@ This roadmap records the proposed delivery order for turning Nix into an install
 - [x] Add integration tests using temporary home/config directories and pre-existing user settings.
 - [ ] Add further agent/platform adapters only after the first adapter's contract is proven.
 
-**Exit condition — met:** the Codex Nix Core skill can be installed, updated, backed up/restored, and removed project-locally without clobbering unrelated user configuration; independent verification passed Phase 2 specs S1–S6.
+**Exit condition - met:** the Codex Nix Core skill can be installed, updated, backed up/restored, and removed globally without clobbering unrelated user configuration; independent verification passed Phase 2 specs S1-S6.
 
 ### Phase 3 — Security hooks and destructive-operation safeguards
 
@@ -112,7 +112,7 @@ This roadmap records the proposed delivery order for turning Nix into an install
 - [x] Ensure each command invokes the corresponding SDD/TDD workflow when enabled and handles disabled workflows predictably.
 - [x] Document command syntax, prerequisites, expected artifacts, and recovery behavior.
 
-**Exit condition — met:** `workflow:commands` exposes the catalog and per-surface availability; the CLI refuses disabled or incomplete workflows before writing; OpenCode slash commands install project-locally; Codex is explicitly CLI-only because custom slash prompts are deprecated upstream. See [the workflow command catalog](../agents/command-catalog.md).
+**Exit condition — met:** `workflow:commands` exposes the catalog and per-surface availability; the CLI refuses disabled or incomplete workflows before writing; OpenCode slash commands and Codex user skills install globally; Codex custom slash prompts are deprecated upstream. See [the workflow command catalog](../agents/command-catalog.md).
 
 ### Phase 9 — Release readiness
 
@@ -122,7 +122,7 @@ This roadmap records the proposed delivery order for turning Nix into an install
 - [x] Update README, installation guide, component catalog, security model, and support matrix to match implemented behavior.
 - [x] Validate a clean-machine first-run journey from `nix-ai` launch through selecting and removing a component.
 
-**Exit condition — met:** the release journey covers clean install, upgrade, interrupted-write cleanup, backup/restore, and uninstall; the CLI first-run journey covers diagnosis, configuration, install, backup, restore, and removal in an isolated project and state directory; `npm run release:check` typechecks, tests, builds, writes a SHA-256 manifest, and verifies it. Windows is the only verified platform, OpenCode and Codex are the only verified agents, and signing is explicitly not implemented. See [installation](../docs/installation.md), [release](../docs/release.md), [support matrix](../docs/support-matrix.md), and [component catalog](../agents/component-catalog.md).
+**Exit condition — met:** the release journey covers clean install, upgrade, interrupted-write cleanup, backup/restore, and uninstall; the CLI first-run journey covers diagnosis, configuration, install, backup, restore, and removal in an isolated project and state directory; the Rust release gate runs formatting, linting, tests, a release build, writes a SHA-256 manifest, and verifies it. Windows is the only verified platform, OpenCode and Codex are the only verified agents, and signing is explicitly not implemented. See [installation](../docs/installation.md), [release](../docs/release.md), [support matrix](../docs/support-matrix.md), and [component catalog](../agents/component-catalog.md).
 
 ## Planning rules
 

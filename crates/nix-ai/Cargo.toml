@@ -1,0 +1,20 @@
+[package]
+name = "nix-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "nix-ai"
+path = "src/main.rs"
+
+[dependencies]
+nix-core = { path = "../nix-core" }
+crossterm.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

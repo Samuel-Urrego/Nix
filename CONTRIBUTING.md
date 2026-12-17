@@ -28,7 +28,7 @@ Read these first:
 | Respect boundaries | Do not blur orchestrator, memory, review, and workflow concerns |
 | Prefer clarity | Explain the change and the reason behind it |
 | Keep it reviewable | Avoid oversized PRs when the work can be sliced |
-| Preserve conventions | Skills belong in `skills/`, agent planning belongs in `agents/`, runtime code belongs in `src/` |
+| Preserve conventions | Skills belong in `skills/`, agent planning belongs in `agents/`, Rust runtime code belongs in `crates/nix-core` or `crates/nix-ai` |
 | Verify behavior | If behavior changes, tests and docs should reflect it |
 
 ## Good first contribution targets

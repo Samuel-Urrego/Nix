@@ -4,9 +4,11 @@ Status: spike output (task `2c6e9b70`). Read-only inventory of the three reposit
 before designing Nix 2.0. Recommendations here are inputs for the Nix 2.0 ADR
 (`edd2a130`); they do not change Nix behavior by themselves.
 
-> **Update 2026-12-16:** after this spike the owner chose **Rust** for Nix 2.0.
-> See `docs/adr/0001-nix-2-architecture.md` (D1); the TypeScript notes below describe
-> the `0.2.1` prototype that will be ported, not the target implementation.
+> **Update 2026-12-16:** after this spike the owner chose **Rust** for Nix 2.0
+> (`docs/adr/0001-nix-2-architecture.md`, D1). The `0.2.1` TypeScript/npm prototype
+> was ported with feature parity into the Rust workspace (`crates/nix-core`,
+> `crates/nix-ai`) and retired. The TypeScript notes below remain as the historical
+> inventory taken before the port, not as the current implementation.
 
 Date: 2026-12-16
 

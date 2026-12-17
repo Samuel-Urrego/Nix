@@ -8,8 +8,11 @@ Nix exposes workflow, skill, and project-generation commands from one catalog:
 | `/refactor` | Start a behavior-preserving refactor | TDD workflow | `workflow.tdd` selected and enabled | OpenCode, Codex | OpenCode, Codex | `<nix-home>/projects/<project-key>/workflows/<id>.json` |
 | `/new-idea` | Evaluate an idea with isolated judges | `blind-judge` skill | None | OpenCode, Codex | OpenCode, Codex | `<nix-home>/projects/<project-key>/ideas/<slug>.json` |
 | `/new-project` | Analyze the current repository and propose its skill and evidence-backed specialist agents | Project asset generator | None | OpenCode, Codex | OpenCode, Codex | `.agents/skills/<skill-id>/SKILL.md`, `.codex/agents/<agent-id>.toml`, `.opencode/agents/<agent-id>.md` |
+| `/araxys` | Integrate the installed Araxys security library into the consuming application | `araxys-integration` skill | None | OpenCode, Codex | OpenCode, Codex | Agent prompt only; no workflow record |
+| `/security-audit` | Run the Cloudflare Security Audit skill with explicit scope and coverage-first findings | `security-audit` skill | None | OpenCode, Codex | OpenCode, Codex | Agent prompt only; no workflow record |
+| `/new-startup` | Judge a startup idea with an isolated investor panel | `startup-tank` skill | None | OpenCode, Codex | OpenCode, Codex | Agent prompt only; no workflow record |
 
-The catalog is implemented in `src/core/commands/workflow-command-catalog.ts`. Availability, execution, and installation live beside it; no surface invents its own command list.
+The catalog is implemented in `crates/nix-core/src/commands.rs`. Availability, execution, and installation live beside it; no surface invents its own command list.
 
 ## Three surfaces
 
@@ -47,6 +50,9 @@ nix-ai workflow:command --id=new-feat --title="Guided onboarding" --root=. --yes
 nix-ai workflow:command --id=refactor --title="Split the billing service" --root=. --yes
 nix-ai workflow:command --id=new-idea --title="Adopt a new onboarding flow" --root=. --yes
 nix-ai workflow:command --id=new-project --root=. --yes
+nix-ai workflow:command --id=araxys --title="Protect billing routes" --root=. --yes
+nix-ai workflow:command --id=security-audit --title="Audit public endpoints" --root=. --yes
+nix-ai workflow:command --id=new-startup --title="AI for plumbers" --root=. --yes
 
 nix-ai workflow:install-commands --agent=opencode --root=. --yes
 nix-ai workflow:install-commands --agent=opencode --root=. --remove --yes
@@ -66,13 +72,7 @@ nix-ai workflow:skip --id=<id> --reason="..." --root=. --yes
 
 ## OpenCode commands
 
-Install writes global files under `<opencode-config-directory>/commands`:
-
-```text
-commands/new-feat.md
-commands/refactor.md
-commands/new-idea.md
-```
+Install writes global files under `<opencode-config-directory>/commands` for all seven commands (`new-feat.md`, `refactor.md`, `new-idea.md`, `new-project.md`, `araxys.md`, `security-audit.md`, `new-startup.md`).
 
 Each file:
 
@@ -89,19 +89,16 @@ Invoke them from OpenCode:
 /refactor Split the billing service
 /new-idea Adopt a new onboarding flow
 /new-project
+/araxys Protect billing routes
+/security-audit Audit public endpoints
+/new-startup AI for plumbers
 ```
 
 Installation refuses to overwrite a file without the marker. Removal deletes only marker-bearing files.
 
 ## Codex user skills
 
-Codex custom prompts are deprecated upstream. Nix installs Codex user skills instead:
-
-```text
-~/.agents/skills/new-feat/SKILL.md
-~/.agents/skills/refactor/SKILL.md
-~/.agents/skills/new-idea/SKILL.md
-```
+Codex custom prompts are deprecated upstream. Nix installs Codex user skills instead (`new-feat`, `refactor`, `new-idea`, `new-project`, `nix-command-araxys`, `nix-command-security-audit`, `nix-command-new-startup`) under `~/.agents/skills/<id>/SKILL.md`.
 
 Each skill:
 
@@ -125,6 +122,7 @@ nix-ai workflow:command --id=new-project --root=. --yes
 | `/refactor` | `<nix-home>/projects/<project-key>/workflows/<id>.json` | `workflow:resume --id=<id>`; skip only RED with a reason |
 | `/new-idea` | `<nix-home>/projects/<project-key>/ideas/<slug>.json` (`JudgmentResult`) | Read the saved result; rerun the command with the same evidence if needed |
 | `/new-project` | Project-local skill and native agent definitions | Inspect the preview; confirm before writing; existing destinations are never overwritten |
+| `/araxys`, `/security-audit`, `/new-startup` | Agent prompt referencing the installed skill | Run the skill prompt; no workflow record is created |
 
 A workflow record is the durable source of truth. Chat history is not required to resume. `/new-idea` does not create a workflow record; the audited judgment JSON is the durable artifact.
 
@@ -148,8 +146,8 @@ A workflow record is the durable source of truth. Chat history is not required t
 
 ## References
 
-- [`src/core/commands/workflow-command-catalog.ts`](../src/core/commands/workflow-command-catalog.ts)
-- [`src/core/commands/workflow-command-service.ts`](../src/core/commands/workflow-command-service.ts)
+- [`crates/nix-core/src/commands.rs`](../crates/nix-core/src/commands.rs)
+- [`crates/nix-ai/src/cli.rs`](../crates/nix-ai/src/cli.rs)
 - [`agents/workflows.md`](workflows.md)
 - [`agents/blind-judge.md`](blind-judge.md)
 - [`docs/roadmap.md`](../docs/roadmap.md)

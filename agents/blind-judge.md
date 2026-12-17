@@ -126,6 +126,6 @@ These signals do not invalidate the votes. They reduce confidence and appear in 
 ## References
 
 - [`skills/blind-judge/SKILL.md`](../skills/blind-judge/SKILL.md)
-- [`src/core/judgment/judgment-contracts.ts`](../src/core/judgment/judgment-contracts.ts)
-- [`src/core/judgment/judgment-engine.ts`](../src/core/judgment/judgment-engine.ts)
+- [`crates/nix-core/src/judgment.rs`](../crates/nix-core/src/judgment.rs)
+- [`crates/nix-ai/src/cli.rs`](../crates/nix-ai/src/cli.rs)
 - [`docs/roadmap.md`](../docs/roadmap.md)

@@ -12,7 +12,7 @@ This catalog documents the Nix-authored components that the component lifecycle 
 | Kind | `skill` |
 | Agent target | `codex` |
 | Install path | Global Codex user skills: `~/.agents/skills/nix-core` |
-| Source | `skills/nix-core` |
+| Source | `skills/nix-core` (bundled asset embedded into `nix-ai.exe`) |
 | License | Apache-2.0 |
 | Dependencies | None |
 | Managed files | `SKILL.md` |
@@ -51,9 +51,13 @@ Every mutating action requires `--yes`.
 ## Compatibility
 
 - Stack state schema: `1`.
-- Supported platform: Windows v1.
+- Supported platform: Windows.
 - Supported agent: Codex.
-- The component version is independent from the CLI package version, but the installed owner record is checked against the manifest version.
+- The component version is independent from the CLI binary version, but the installed owner record is checked against the manifest version.
+
+## Implementation
+
+The lifecycle catalog and adapter live in `crates/nix-core/src/components.rs`; the CLI command is in `crates/nix-ai/src/cli.rs`.
 
 ## Related documents
 
