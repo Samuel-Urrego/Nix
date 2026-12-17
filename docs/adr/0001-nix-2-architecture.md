@@ -1,6 +1,6 @@
 # ADR 0001 — Nix 2.0 architecture: unified personal AI stack
 
-- Status: proposed (awaiting owner approval)
+- Status: proposed — D1 (Rust migration) accepted by owner on 2026-12-16; remaining decisions pending owner approval
 - Date: 2026-12-16
 - Inputs: `docs/convergence-ecc-gentle.md` (inventory of Nix, ECC, Gentle-AI)
 
@@ -26,18 +26,36 @@ drift into a second competing stack.
 
 ## Decisions
 
-### D1 — Nix remains the single owner and implementation
+### D1 — Nix 2.0 is Rust and remains the single owner and implementation
 
-- Nix stays the TypeScript/Node CLI (`nix-ai`, Node >= 20.11) + TUI; no rewrite in Go
-  and no embedded `gentle-ai` binary or ECC plugin runtime.
-- Nix is the sole writer of managed agent configuration, skills, MCP entries and
-  workflow records. Gentle-AI/ECC are reference and upstream source material only.
+- Nix 2.0 is implemented in **Rust** as a Cargo workspace:
+  - `nix-core` (library crate): contracts, config/state, component/skill/MCP
+    lifecycles, catalogs, workflows, review transactions, security guards,
+    blind-judge engine, doctor diagnostics and release manifest.
+  - `nix-ai` (binary crate): the only user-facing executable, exposing the CLI
+    (clap) and the TUI (ratatui) over `nix-core`.
+- Rationale: memory and type safety without GC, exhaustive sum types for
+  deterministic workflow/review states (no stringly states or nil), deterministic
+  single-binary performance with no Node/npm runtime dependency or npm supply-chain
+  surface for the CLI, and one language shared with Phoenix (Rust/Tauri).
+- The existing TypeScript `0.2.1` prototype is ported with parity tests before
+  Nix 2.0 feature work (N3/N4) starts. Once parity is verified, the TypeScript/Node
+  implementation and npm distribution pipeline are retired; no dual implementation
+  is maintained.
+- Nix stays the sole writer of managed agent configuration, skills, MCP entries and
+  workflow records. Gentle-AI/ECC are reference and upstream source material only;
+  no embedded `gentle-ai` binary or ECC plugin runtime.
 - Global home remains `<nix-home>` (`NIX_AI_HOME` or `%APPDATA%\Nix AI Stack` on
   Windows). Ownership records, backups, conflict refusal, preview/`--yes` discipline
-  and `release:check` remain mandatory.
-- State schema changes are explicit: when the schema version increases, Nix must
-  back up the existing state and migrate it deterministically (or refuse with the
-  exact migration command). Silent schema rewrites are forbidden.
+  and the release gate remain mandatory.
+- State schema changes are explicit: the Rust implementation reads/migrates an
+  existing TypeScript-era state/config only through an explicit, backed-up migration
+  (or refuses with the exact migration command). Silent schema rewrites or silent
+  overwrites of unmanaged files are forbidden.
+- Windows is the first supported platform with a pinned Rust stable toolchain;
+  additional platforms stay unverified until tested. The release gate becomes
+  `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, release build and
+  SHA-256 manifest verification (the Rust equivalent of `release:check`).
 
 ### D2 — One workflow backbone: ODD + RDD, with SDD/TDD as optional modes
 
@@ -111,11 +129,14 @@ drift into a second competing stack.
 - Engram remains the only memory provider contract. ECC memory vault and
   continuous-learning hooks are not adopted.
 
-### D7 — Stable JSON contract for Phoenix
+### D7 — Stable JSON contract and shared Rust crate for Phoenix
 
 - All commands Phoenix may consume (`doctor`, status, catalog list/status,
   install/sync preview/apply, workflow status) support `--json` with a versioned
   schema. Phoenix calls `nix-ai` and never re-implements stack logic.
+- Because both products are Rust, Phoenix may additionally depend on `nix-core` as a
+  library crate (path/git) for direct, typed access to the same contracts and state
+  logic; the `--json` CLI contract remains the stable boundary for decoupled use.
 - Feature work for the Phoenix panel (`435d4cb9`) builds on those contracts.
 
 ### D8 — Release quality and governance
@@ -124,13 +145,16 @@ drift into a second competing stack.
   behavior is claimed without a test or documented exception.
 - Provenance/license records travel with imported content; MIT/other notices are
   preserved.
-- `release:check` (typecheck, tests, build, manifest, verify) stays the release
-  gate; support matrix and component/skill/command catalogs are updated in the same
+- The Cargo release gate (`cargo fmt --check`, `cargo clippy -- -D warnings`,
+  `cargo test`, release build, SHA-256 manifest + verify) stays mandatory;
+  support matrix and component/skill/command catalogs are updated in the same
   change as behavior.
 
 ## Out of scope for Nix 2.0
 
 - Reimplementing Gentle-AI's 17-adapter parity or Go runtime/telemetry/self-update.
+- Keeping the TypeScript/Node runtime, the npm package as a supported distribution,
+  or maintaining two parallel implementations after Rust parity is reached.
 - Installing ECC's full 328-skill catalog, command shims, GAN/loop operators,
   continuous-learning, or Claude-specific hook runtime.
 - Replacing Engram, adding a second memory system, or moving ownership to an
@@ -140,10 +164,13 @@ drift into a second competing stack.
 
 ## Consequences
 
+- First, the TypeScript `0.2.1` prototype is ported to the Rust workspace
+  (`nix-core` + `nix-ai`) with parity tests; this new task precedes `fc57d176` and
+  `22ada3c8`.
 - `fc57d176` implements the RDD/ODD/Judgment Day contracts and role definitions in
-  Nix with tests, replacing heuristic review claims.
+  Rust on `nix-core` with tests, replacing heuristic review claims.
 - `22ada3c8` extends the skill catalog with `stack`/`workflow` profiles and pinned
   ECC/Gentle-AI entries plus dedupe metadata.
-- `435d4cb9` adds `--json` contracts to Nix and consumes them from the Phoenix panel.
+- `435d4cb9` consumes `nix-core`/`nix-ai --json` from the Phoenix panel.
 - Follow-up candidates (decide later): extra agent adapters, security scan command,
   Context7 catalog entry, optional language-specialist agents.
