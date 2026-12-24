@@ -32,6 +32,14 @@ Use `agents/skill-style-guide.md` as the normative guide for new project skills.
 - `araxys-integration` (`skills/araxys-integration/SKILL.md`) — version-verified, consumer-only Araxys integration; never modifies the library repository.
 - `python-fastapi` (`skills/python-fastapi/SKILL.md`) — uv, async FastAPI, explicit validation, and pytest conventions.
 - `mcp-authoring` (`skills/mcp-authoring/SKILL.md`) — MCP tool contracts, input validation, side-effect boundaries, and adapter tests.
+- `visualization-pm` (`skills/visualization-pm/SKILL.md`) — product visualization program PM: WBS, scorecard, G0/G1/A1 gates, handoff bus, risk log.
+- `forge-modeler` (`skills/forge-modeler/SKILL.md`) — sculta-forge product geometry: SubD, creases, gaps, detail libraries, multi-view fitting.
+- `render-engineer` (`skills/render-engineer/SKILL.md`) — sculta-pbr renderer: PBR, clearcoat/flakes, HDRI/GI, passes, determinism, tests and benchmarks.
+- `lookdev-artist` (`skills/lookdev-artist/SKILL.md`) — PBR materials, textures, decals, HDRI and studio/street sets, lighting/camera presets, critique.
+- `asset-producer` (`skills/asset-producer/SKILL.md`) — final render assets: hero, colors, 360, details, film, web exports, manifest and hashes.
+- `web-experience-pm` (`skills/web-experience-pm/SKILL.md`) — web experience PM: benchmark patterns, feature matrix, W1/G2 gates.
+- `web-experience-designer` (`skills/web-experience-designer/SKILL.md`) — product page UX/design: configurator, 360, hotspots, gallery, ficha, accessibility.
+- `configurator-engineer` (`skills/configurator-engineer/SKILL.md`) — offline manifest-driven product page, real color swap, accessible interactions, tests.
 
 ## Agent strategy
 

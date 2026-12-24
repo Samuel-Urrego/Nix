@@ -21,8 +21,8 @@ This matrix records what the current release verifies. It is not a roadmap promi
 
 | Agent | Status | Supported surface |
 |-------|--------|-------------------|
-| OpenCode | **Supported** | Global skills/profiles, 20 managed agents (specialists, review/Judgment roles), MCP entries, security hooks/policy, workflow slash commands, SDD/TDD workflows, Phoenix host detection. |
-| Codex | **Supported** | Global skills/profiles, 20 managed agents (specialists, review/Judgment roles), MCP entries, security hooks/policy, workflow user skills, SDD/TDD workflows, Phoenix host detection. Custom slash prompts are not supported. |
+| OpenCode | **Supported** | Global skills/profiles, 28 managed agents (specialists, review/Judgment roles), MCP entries, security hooks/policy, workflow slash commands, SDD/TDD workflows, Phoenix host detection. |
+| Codex | **Supported** | Global skills/profiles, 28 managed agents (specialists, review/Judgment roles), MCP entries, security hooks/policy, workflow user skills, SDD/TDD workflows, Phoenix host detection. Custom slash prompts are not supported. |
 | Other agents | **Unsupported** | No adapter is implemented. |
 
 Codex custom slash prompts are deprecated upstream; Nix installs Codex user skills under `~/.agents/skills` instead. The skills invoke the same CLI workflow executor.
@@ -32,9 +32,9 @@ Codex custom slash prompts are deprecated upstream; Nix installs Codex user skil
 | Feature | Status | Scope |
 |---------|--------|-------|
 | Nix Core component lifecycle | **Supported** | Global install, update, backup, restore, and uninstall for `skill.nix-core`. |
-| Skill catalog | **Supported** | 43 skills: 21 pinned external Git skills (original 7 plus 14 curated ECC stack entries) and 22 bundled Nix skills; global OpenCode and Codex targets. See [skill catalog](skill-catalog.md). |
+| Skill catalog | **Supported** | 51 skills: 21 pinned external Git skills (original 7 plus 14 curated ECC stack entries) and 30 bundled Nix skills, including the eight Product Visualization Studio skills; global OpenCode and Codex targets. See [skill catalog](skill-catalog.md). |
 | Skill profiles | **Supported** | Curated `stack`, `workflow` and `phoenix` profiles via `skill:profiles` / `skill:profile`; preview before mutation. |
-| Specialist agent catalog | **Supported** | 20 managed agents for OpenCode/Codex, including orchestrator, skill runner, stack advisor, domain specialists, explore/worker/verify, review lens/refuter/validator and Judgment Day judge. |
+| Specialist agent catalog | **Supported** | 28 managed agents for OpenCode/Codex, including orchestrator, skill runner, stack advisor, domain and visualization specialists, explore/worker/verify, review lens/refuter/validator and Judgment Day judge. |
 | Phoenix host awareness | **Supported** | Read-only `phoenix:status`/`doctor` detection of `.phoenix/`, tasks/notes/settings and `phoenix-*` MCPs; `phoenix-*` MCP names are reserved and preserved; bundled `phoenix` skill. |
 | Optional MCP integrations | **Supported** | Playwright, Agent Browser, CodeGraph, Engram, REA, and Context7; global; prerequisites apply; `phoenix-tasks`/`phoenix-debug` are Phoenix-owned. |
 | SDD/TDD workflows | **Supported** | Independently configurable, project-keyed records under the Nix home, CLI execution. |
