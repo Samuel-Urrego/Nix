@@ -23,6 +23,14 @@ Start with skills. Promote to agents only when the domain proves repeated, stabl
 | Docs / onboarding | Yes | Optional later | Yes |
 | PR / review workflows | Yes | Optional later | Yes |
 | Idea evaluation / decision support | Yes | Optional later | No |
+| Product visualization program | Yes | Yes (`visualization-pm`) | Yes (visual gates) |
+| Product geometry / modeling | Yes | Yes (`forge-modeler`) | Yes (visual gates) |
+| Product renderer engineering | Yes | Yes (`render-engineer`) | Yes (visual gates) |
+| Lookdev / materials / lighting | Yes | Yes (`lookdev-artist`) | Yes (visual gates) |
+| Final asset production | Yes | Yes (`asset-producer`) | Yes (visual gates) |
+| Web experience program | Yes | Yes (`web-experience-pm`) | Yes (G2 review) |
+| Product page design | Yes | Yes (`web-experience-designer`) | Yes (G2 review) |
+| Configurator frontend | Yes | Yes (`configurator-engineer`) | Yes (G2 review) |
 
 ## Priority skills
 

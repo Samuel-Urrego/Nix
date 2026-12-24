@@ -13,7 +13,7 @@ use support::{test_context, write_file};
 #[test]
 fn skill_catalog_declares_requested_skills_with_provenance() {
     let catalog = skill_catalog();
-    assert_eq!(catalog.len(), 43);
+    assert_eq!(catalog.len(), 51);
     let ids: Vec<&str> = catalog.iter().map(|entry| entry.id.as_str()).collect();
     for id in [
         "brag",
@@ -46,6 +46,14 @@ fn skill_catalog_declares_requested_skills_with_provenance() {
         "api-design",
         "database-migrations",
         "postgres-patterns",
+        "visualization-pm",
+        "forge-modeler",
+        "render-engineer",
+        "lookdev-artist",
+        "asset-producer",
+        "web-experience-pm",
+        "web-experience-designer",
+        "configurator-engineer",
     ] {
         assert!(ids.contains(&id), "missing {id}");
     }

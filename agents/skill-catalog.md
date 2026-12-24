@@ -1,6 +1,6 @@
 # Skill Catalog and Installation
 
-Nix installs selected skills globally into agent skill directories. The catalog (`crates/nix-core/src/skills/catalog.rs`) contains 43 entries: 21 pinned external skills fetched from upstream commits and 22 bundled Nix skills compiled into `nix-ai.exe`. External skill trees are never vendored, so the catalog cannot drift into a stale copy.
+Nix installs selected skills globally into agent skill directories. The catalog (`crates/nix-core/src/skills/catalog.rs`) contains 51 entries: 21 pinned external skills fetched from upstream commits and 30 bundled Nix skills compiled into `nix-ai.exe`. External skill trees are never vendored, so the catalog cannot drift into a stale copy.
 
 ## Catalog format
 
@@ -55,7 +55,7 @@ Pinned to `affaan-m/ECC` commit `bf100d562a6643406a67a0ec3c63a6b68058112f` (vers
 
 ## Bundled skill library
 
-Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network. The original 12 are Apache-2.0; the Nix-authored `0.3.0` skills (`phoenix`, `agent-browser`, `blind-judge`, `rdd`, `judgment-day`, delivery workflow skills) are MIT and version `1.0.0`.
+Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them needs no repository checkout or network. The original 12 and the eight Product Visualization Studio skills are Apache-2.0; the Nix-authored `0.3.0` skills (`phoenix`, `agent-browser`, `blind-judge`, `rdd`, `judgment-day`, delivery workflow skills) are MIT and version `1.0.0`.
 
 | Id | Focus |
 |----|-------|
@@ -81,6 +81,14 @@ Bundled skills are embedded in `nix-ai.exe` from `skills/`, so installing them n
 | `javascript-stack` | JavaScript stack selection |
 | `typescript-stack` | TypeScript stack selection |
 | `startup-tank` | Isolated investor-panel startup evaluation |
+| `visualization-pm` | Product visualization program PM: WBS, scorecard, G0/G1/A1 gates |
+| `forge-modeler` | sculta-forge geometry: SubD, creases, gaps, detail libraries |
+| `render-engineer` | sculta-pbr renderer: PBR, clearcoat, lighting, passes, determinism |
+| `lookdev-artist` | PBR materials, textures, decals, HDRI/sets, lighting presets |
+| `asset-producer` | Final render assets, manifest, hashes, web exports |
+| `web-experience-pm` | Web program PM: benchmark patterns, feature matrix, W1/G2 |
+| `web-experience-designer` | Product page UX: configurator, 360, hotspots, gallery, ficha |
+| `configurator-engineer` | Offline manifest-driven page, color swap, accessible interactions |
 
 ## Profiles
 

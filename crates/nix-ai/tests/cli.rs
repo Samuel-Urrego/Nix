@@ -194,7 +194,7 @@ fn skill_cli_lists_previews_installs_from_source_and_removes() {
     assert!(list.stdout.contains("- agent-browser — Agent Browser"));
     assert_eq!(
         list.stdout.matches("\n- ").count() + list.stdout.starts_with("- ") as usize,
-        43
+        51
     );
     assert!(list.stdout.contains(
         "https://github.com/latent-spaces/brag@069432cac935ed1895859df201c31436c07fb74e"
@@ -600,7 +600,7 @@ fn agent_cli_manages_specialists_and_scaffolds_project_agents() {
     let root = fixture.root_arg();
     let list = fixture.run(&["agent:list"]);
     assert_eq!(list.code, 0);
-    assert_eq!(list.stdout.matches("  [").count(), 20);
+    assert_eq!(list.stdout.matches("  [").count(), 28);
     assert!(list
         .stdout
         .contains("rust-specialist  Rust Specialist  [opencode, codex]"));
@@ -1161,7 +1161,7 @@ fn status_commands_emit_json_for_host_panels() {
     let skill_catalog_json: serde_json::Value =
         serde_json::from_str(&skill_catalog.stdout).unwrap();
     let skills = skill_catalog_json["skills"].as_array().unwrap();
-    assert!(skills.len() >= 43);
+    assert!(skills.len() >= 51);
     let browser_skill = skills
         .iter()
         .find(|entry| entry["id"] == serde_json::json!("agent-browser"))

@@ -35,6 +35,17 @@ Promote only after repeated usage proves the need:
 - refactor specialist
 - migration specialist
 
+### Product Visualization Studio cell (registered)
+
+- visualization-pm
+- forge-modeler
+- render-engineer
+- lookdev-artist
+- asset-producer
+- web-experience-pm
+- web-experience-designer
+- configurator-engineer
+
 ## Promotion checklist
 
 - [ ] The technology is used frequently
