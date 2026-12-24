@@ -23,7 +23,7 @@ fn codex_options(models: Option<BTreeMap<String, String>>) -> AgentInstallerOpti
 #[test]
 fn agent_catalog_contains_required_roles_and_language_specialists() {
     let catalog = specialist_agent_catalog();
-    assert_eq!(catalog.len(), 20);
+    assert_eq!(catalog.len(), 28);
     for id in [
         "explore",
         "worker",
@@ -81,6 +81,54 @@ fn agent_catalog_contains_required_roles_and_language_specialists() {
         assert_eq!(entry.supported_agents, vec![Agent::OpenCode, Agent::Codex]);
         assert!(entry.instructions.contains(&format!("`{skill}`")));
     }
+    for (id, skill) in [
+        ("visualization-pm", "visualization-pm"),
+        ("forge-modeler", "forge-modeler"),
+        ("render-engineer", "render-engineer"),
+        ("lookdev-artist", "lookdev-artist"),
+        ("asset-producer", "asset-producer"),
+        ("web-experience-pm", "web-experience-pm"),
+        ("web-experience-designer", "web-experience-designer"),
+        ("configurator-engineer", "configurator-engineer"),
+    ] {
+        let entry = find_specialist_agent(id).unwrap_or_else(|| panic!("missing {id}"));
+        assert_eq!(entry.supported_agents, vec![Agent::OpenCode, Agent::Codex]);
+        assert_eq!(entry.source, "nix-catalog");
+        assert!(entry.instructions.contains(&format!("`{skill}`")));
+        assert!(entry.instructions.contains("handoff"));
+    }
+    assert!(find_specialist_agent("visualization-pm")
+        .unwrap()
+        .instructions
+        .contains("client"));
+    assert!(find_specialist_agent("forge-modeler")
+        .unwrap()
+        .instructions
+        .contains("No Blender"));
+    assert!(find_specialist_agent("render-engineer")
+        .unwrap()
+        .instructions
+        .contains("upscale"));
+    assert!(find_specialist_agent("lookdev-artist")
+        .unwrap()
+        .instructions
+        .contains("CC0"));
+    assert!(find_specialist_agent("asset-producer")
+        .unwrap()
+        .instructions
+        .contains("sha256"));
+    assert!(find_specialist_agent("web-experience-pm")
+        .unwrap()
+        .instructions
+        .contains("never clone"));
+    assert!(find_specialist_agent("web-experience-designer")
+        .unwrap()
+        .instructions
+        .contains("never copy"));
+    assert!(find_specialist_agent("configurator-engineer")
+        .unwrap()
+        .instructions
+        .contains("manifest.json"));
     assert!(find_specialist_agent("does-not-exist").is_none());
 }
 
