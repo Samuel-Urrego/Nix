@@ -1,16 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Added
-
-- Bundled Product Visualization Studio skills (Apache-2.0, author Samuel Urrego, version 1.0): `visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer` and `configurator-engineer`, covering visualization program gates, sculta-forge geometry, sculta-pbr engineering, lookdev, asset production and the configurator product page.
-- Corresponding Nix-catalog specialist agents (`visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer`, `configurator-engineer`) for OpenCode and Codex, each reporting to its PM/owner with handoff and visual-gate rules; specs added under `agents/specs/`.
-
-### Changed
-
-- Catalog expanded to 51 skills (21 pinned external, 30 bundled) and 28 managed agents.
-
 ## 0.3.0 — Phoenix-aware agent stack
 
 ### Added
@@ -26,11 +15,14 @@
 - Docs: `agents/phoenix-host.md`, `agents/review-transactions.md`, updated README/installation/release/support matrix/catalog docs.
 - Machine-readable `--json` output for `doctor`, `skill:status`, `skill:list`, `skill:profiles`, `agent:status`, `agent:list`, `mcp:status`, `mcp:list`, `workflow:status` and `security:hooks --action=status`, so a host UI such as Phoenix can render and manage the stack without parsing text.
 - Optional `agent-browser` MCP integration pinned to `agent-browser@0.45.1` with the `core` tool profile and a Node.js 22+ prerequisite, plus a bundled `agent-browser` skill covering isolated sessions, accessibility snapshots/refs, HTTP reads, safe defaults and browser-runtime troubleshooting; both are surfaced by the Nix catalogs and the Phoenix Nix panel.
+- Bundled Product Visualization Studio skills (Apache-2.0, author Samuel Urrego, version 1.0): `visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer` and `configurator-engineer`, covering visualization program gates, sculta-forge geometry, sculta-pbr engineering, lookdev, asset production and the configurator product page.
+- Corresponding Nix-catalog specialist agents (`visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer`, `configurator-engineer`) for OpenCode and Codex, each reporting to its PM/owner with handoff and visual-gate rules; specs added under `agents/specs/`.
 
 ### Changed
 
 - Workspace version bumped to `0.3.0`.
 - Catalog expanded to 43 skills, six optional MCP integrations and 20 managed agents.
+- Catalog expanded to 51 skills (21 pinned external, 30 bundled) and 28 managed agents.
 - `phoenix-*` MCPs are rejected by Nix MCP lifecycle commands and preserved in adapter edits.
 
 ### Fixed
