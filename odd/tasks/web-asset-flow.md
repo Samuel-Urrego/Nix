@@ -61,3 +61,12 @@ Prior turn that defined the feature (verbatim):
 ### L3 — Next step
 
 Implement T1..T4, then install Chrome and PhotoCraft as a separate authorized step so both tracks can be verified end to end.
+
+### L4 — Sample built on a real brand
+
+The user asked for a sample in `P:\Proyectos` built from `ADMIN-VEMOVA\Docs`, reviewed with Playwright, iterating until it holds.
+
+- Built `P:\Proyectos\vemova-sample`: the delivered brand SVGs, seven CC0/public-domain photographs of Colombian pre-Columbian goldwork, a PhotoCraft recipe that grades all seven to a consistent monochrome, and the page itself.
+- The image track did real work here: `craft-image.mjs` produced `assets/photos/frames/` from `gallery-mono.json` with a manifest, so the treatment is regenerable rather than hand-applied.
+- Playwright review found and fixed: a grey studio backdrop slab in the hero (swapped to a black-ground piece), plates cropping the objects (contain instead of cover), a numbered list that violates the house rules, headings hidden under the sticky nav, and two over-long statements.
+- Two mistakes worth remembering: a PowerShell `Get-Content`/`Set-Content` round trip double-encoded the whole HTML and README to mojibake, and shell string surgery silently failed on multi-line matches. Text edits on UTF-8 files go through the edit tool, never the shell.
