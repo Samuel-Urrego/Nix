@@ -22,7 +22,7 @@
   <a href="docs/media/nix-overview.mp4"><img src="docs/media/nix-overview-poster.png" alt="Nix overview video — click to play the 14-second MP4" width="840" /></a>
 </p>
 
-![Nix overview video — 14-second silent motion graphic](https://github.com/user-attachments/assets/3e0a3414-5d9b-4e96-b980-833c50dad385)
+https://github.com/user-attachments/assets/3e0a3414-5d9b-4e96-b980-833c50dad385
 
 <p align="center">
   <sub>▶ 14 s overview (720p, silent, 1.5 MB) · <a href="docs/media/nix-overview.mp4">backup MP4 in the repo</a> · <a href="docs/media/nix-overview-poster.png">poster</a> · <a href="docs/media/nix-overview/">HyperFrames recipe</a> · <a href="docs/architecture.svg">architecture diagram</a></sub>
