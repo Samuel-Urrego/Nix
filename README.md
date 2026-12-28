@@ -19,11 +19,13 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/nix-overview.mp4"><img src="docs/media/nix-overview-poster.png" alt="Nix overview video — click to play the 28-second MP4" width="840" /></a>
+  <a href="docs/media/nix-overview.mp4"><img src="docs/media/nix-overview-poster.png" alt="Nix overview video — click to play the 14-second MP4" width="840" /></a>
 </p>
 
+![Nix overview video — 14-second silent motion graphic](https://github.com/user-attachments/assets/3e0a3414-5d9b-4e96-b980-833c50dad385)
+
 <p align="center">
-  <sub><a href="docs/media/nix-overview.mp4">▶ Watch the 28-second overview</a> (1080p MP4, 5.2 MB) · <a href="docs/media/nix-overview/">HyperFrames recipe</a> · <a href="docs/architecture.svg">architecture diagram</a></sub>
+  <sub>▶ 14 s overview (720p, silent, 1.5 MB) · <a href="docs/media/nix-overview.mp4">backup MP4 in the repo</a> · <a href="docs/media/nix-overview-poster.png">poster</a> · <a href="docs/media/nix-overview/">HyperFrames recipe</a> · <a href="docs/architecture.svg">architecture diagram</a></sub>
 </p>
 
 ---
@@ -244,7 +246,7 @@ Nix writes no MCP credentials and removes only entries it manages. `phoenix-task
 - [Reviewer specification](agents/reviewer-spec.md) · [Reviewer strategy](agents/reviewer-strategy.md) · [Pattern review rules](agents/pattern-review-rules.md) · [Architecture selector](agents/architecture-selector.md) · [Stack inventory](agents/stack-inventory.md)
 
 **Visuals**
-- [Architecture diagram (SVG)](docs/architecture.svg) · [Overview video (MP4)](docs/media/nix-overview.mp4) · [Video recipe and verification](docs/media/nix-overview/)
+- [Architecture diagram (SVG)](docs/architecture.svg) · [Overview video (inline player above, backup MP4)](docs/media/nix-overview.mp4) · [Poster](docs/media/nix-overview-poster.png) · [Video recipe and verification](docs/media/nix-overview/)
 
 ## Development
 
@@ -262,7 +264,7 @@ These are the same gates the release workflow runs before uploading artifacts (s
 - `nix-core` integration suites (79 tests): agents, components, config, judgment, MCP, Phoenix, release, review, security, security scan, skills, workflows.
 - `nix-ai` integration suites (33 tests): CLI journeys (`cli.rs`, 18) and TUI journeys (`tui.rs`, 15).
 
-**Overview video** — `docs/media/nix-overview.mp4` is rendered from the HyperFrames recipe in [`docs/media/nix-overview/`](docs/media/nix-overview/) (28 s, 1920×1080, 30 fps, H.264). Re-render instructions and the recorded HyperFrames check / `ffprobe` evidence are in that folder.
+**Overview video** — `docs/media/nix-overview.mp4` is rendered from the HyperFrames recipe in [`docs/media/nix-overview/`](docs/media/nix-overview/) (14 s, 1280×720, 30 fps, H.264 yuv420p, silent, 1.5 MB, dark ink + gold `#e3b55e`). The inline player above is a GitHub user-attachment copy; the MP4 and poster also live in `docs/media/` as backups. Re-render instructions and the recorded HyperFrames check / `ffprobe` evidence are in the recipe folder.
 
 ## Current status and limits
 

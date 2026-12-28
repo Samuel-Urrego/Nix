@@ -2,182 +2,160 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
+    <meta name="viewport" content="width=1280, height=720" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       :root {
-        --bg: #070d1a;
-        --panel: #101b30;
-        --panel-2: #14233d;
-        --line: #2a3f61;
-        --ink: #f1f5f9;
-        --body: #cbd5e1;
-        --muted: #8ea2bd;
-        --cyan: #38bdf8;
-        --violet: #a78bfa;
-        --green: #34d399;
+        --ink: #080c14;
+        --ink-2: #0d1422;
+        --panel: #121a2a;
+        --panel-2: #172236;
+        --line: #2a364c;
+        --gold: #e3b55e;
+        --gold-hi: #f4d79c;
+        --gold-dim: #b98d3e;
+        --text: #f3f6fa;
+        --body: #c4cfdd;
+        --muted: #8b99ad;
         --font: "Inter", "Segoe UI", Arial, sans-serif;
         --mono: "JetBrains Mono", Consolas, monospace;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body {
-        width: 1920px; height: 1080px; overflow: hidden;
-        background: var(--bg); color: var(--ink); font-family: var(--font);
-      }
-      #root { position: absolute; inset: 0; width: 1920px; height: 1080px; background: var(--bg); }
+      html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ink); color: var(--text); font-family: var(--font); }
+      #root { position: absolute; inset: 0; width: 1280px; height: 720px; background: var(--ink); }
       .bg {
         position: absolute; inset: 0;
         background:
-          radial-gradient(900px 620px at 82% 12%, rgba(56,189,248,0.16), transparent 62%),
-          radial-gradient(820px 620px at 12% 88%, rgba(167,139,250,0.14), transparent 64%),
-          linear-gradient(135deg, #070d1a 0%, #0b1528 55%, #0d1a30 100%);
+          radial-gradient(620px 440px at 86% 8%, rgba(227,181,94,0.16), transparent 62%),
+          radial-gradient(560px 420px at 6% 96%, rgba(227,181,94,0.08), transparent 64%),
+          linear-gradient(140deg, #080c14 0%, #0b1220 52%, #101a2c 100%);
       }
       .grid-lines {
-        position: absolute; inset: 0; opacity: 0.35;
+        position: absolute; inset: 0; opacity: 0.5;
         background-image:
-          linear-gradient(rgba(148,163,184,0.07) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(148,163,184,0.07) 1px, transparent 1px);
-        background-size: 96px 96px;
-        mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 82%);
-        -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 82%);
+          linear-gradient(rgba(227,181,94,0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(227,181,94,0.055) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(ellipse at 50% 45%, black 25%, transparent 80%);
+        -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 25%, transparent 80%);
       }
-      .scene { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 2; }
-      .inner {
-        position: absolute; inset: 0; padding: 110px 140px 120px 140px;
-        display: flex; flex-direction: column;
-      }
-      .label {
-        font-family: var(--mono); font-size: 22px; letter-spacing: 4px;
-        color: var(--cyan); text-transform: uppercase; margin-bottom: 22px;
-      }
-      .h2 { font-size: 84px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.04; color: var(--ink); }
-      .grad { background: linear-gradient(92deg, #7dd3fc 0%, #38bdf8 40%, #a78bfa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .muted { color: var(--muted); }
+      .scene { position: absolute; inset: 0; width: 1280px; height: 720px; z-index: 2; }
+      .inner { position: absolute; inset: 0; padding: 68px 72px 74px 72px; display: flex; flex-direction: column; }
+      .label { font-family: var(--mono); font-size: 19px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+      .h2 { font-size: 56px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.04; color: var(--text); }
+      .gold { color: var(--gold); }
+      .goldgrad { background: linear-gradient(96deg, #f6e2b6 0%, #e3b55e 55%, #c99a45 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
       .mono { font-family: var(--mono); }
 
-      /* progress */
-      .progress-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(148,163,184,0.14); z-index: 10; }
-      .progress-bar { position: absolute; inset: 0; transform-origin: 0% 50%; transform: scaleX(0); background: linear-gradient(90deg, #38bdf8, #a78bfa); }
-      .foot { position: absolute; left: 140px; right: 140px; bottom: 34px; display: flex; justify-content: space-between; z-index: 10; font-family: var(--mono); font-size: 19px; color: #6f85a3; letter-spacing: 1px; }
+      .progress-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(227,181,94,0.14); z-index: 10; }
+      .progress-bar { position: absolute; inset: 0; transform-origin: 0% 50%; transform: scaleX(0); background: linear-gradient(90deg, #c99a45, #f4d79c); }
+      .foot { position: absolute; left: 72px; right: 72px; bottom: 24px; display: flex; justify-content: space-between; z-index: 10; font-family: var(--mono); font-size: 19px; color: #6f7c90; letter-spacing: 1px; }
 
-      /* ---- scene 1 ---- */
-      #s1-inner { flex-direction: row; align-items: center; gap: 80px; padding-top: 110px; padding-bottom: 130px; }
-      .s1-left { width: 980px; }
+      /* ---------- scene 1 ---------- */
+      #s1-inner { flex-direction: row; align-items: center; gap: 46px; padding-bottom: 78px; }
+      .s1-left { width: 640px; }
       .chip {
-        display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 999px;
-        border: 1px solid var(--line); background: rgba(20,35,61,0.8); font-family: var(--mono);
-        font-size: 21px; letter-spacing: 2px; color: #bcd2ee; margin-bottom: 34px;
+        display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px;
+        border: 1px solid rgba(227,181,94,0.42); background: rgba(227,181,94,0.08); font-family: var(--mono);
+        font-size: 19px; letter-spacing: 2px; color: var(--gold-hi); margin-bottom: 22px;
       }
-      .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--green); display: inline-block; }
-      .s1-title { font-size: 250px; font-weight: 900; letter-spacing: -0.055em; line-height: 0.9; margin-left: -10px; }
-      .s1-tag { font-size: 54px; font-weight: 700; line-height: 1.16; letter-spacing: -0.02em; margin-top: 30px; color: var(--ink); }
-      .s1-sub { font-size: 31px; color: var(--muted); margin-top: 24px; }
-      .accent-line { height: 6px; width: 160px; border-radius: 3px; background: linear-gradient(90deg, #38bdf8, #a78bfa); margin: 38px 0 0 0; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); display: inline-block; }
+      .s1-title { font-size: 172px; font-weight: 900; letter-spacing: -0.055em; line-height: 0.86; margin-left: -6px; }
+      .s1-tag { font-size: 35px; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; margin-top: 22px; color: var(--text); }
+      .s1-sub { font-size: 22px; color: var(--muted); margin-top: 14px; }
+      .accent-line { height: 4px; width: 112px; border-radius: 2px; background: linear-gradient(90deg, #e3b55e, #f4d79c); margin-top: 24px; }
       .term {
-        width: 640px; border-radius: 22px; background: rgba(10,20,36,0.92); border: 1px solid var(--line);
-        box-shadow: 0 40px 90px rgba(0,0,0,0.45); overflow: hidden;
+        width: 430px; border-radius: 16px; background: rgba(8,13,23,0.92); border: 1px solid var(--line);
+        box-shadow: 0 26px 60px rgba(0,0,0,0.5); overflow: hidden;
       }
-      .term-bar { display: flex; gap: 10px; padding: 18px 22px; border-bottom: 1px solid #1d3050; background: #0d1a2e; }
-      .term-bar i { width: 14px; height: 14px; border-radius: 50%; display: block; }
-      .term-body { padding: 30px 32px 34px 32px; font-family: var(--mono); font-size: 24px; line-height: 1.75; }
-      .t-cmd { color: #7dd3fc; }
-      .t-out { color: #cbd5e1; }
-      .t-ok { color: #34d399; }
-      .t-dim { color: #6f85a3; }
+      .term-bar { display: flex; gap: 7px; padding: 12px 15px; border-bottom: 1px solid #1e2a3f; background: #0c1322; }
+      .term-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+      .term-body { padding: 20px 22px 22px 22px; font-family: var(--mono); font-size: 19px; line-height: 1.62; white-space: nowrap; }
+      .t-cmd { color: var(--gold); }
+      .t-out { color: #d5deea; }
+      .t-ok { color: var(--gold-hi); }
+      .t-dim { color: #6f7c90; }
 
-      /* ---- scene 2 ---- */
-      .prob-list { margin-top: 52px; display: flex; flex-direction: column; gap: 22px; }
-      .prob-row {
-        display: flex; align-items: center; gap: 30px; padding: 28px 36px; border-radius: 18px;
-        background: rgba(16,27,48,0.86); border: 1px solid var(--line); width: 1500px;
-      }
-      .prob-num { font-family: var(--mono); font-size: 26px; color: #f87171; letter-spacing: 1px; width: 54px; }
-      .prob-txt { font-size: 38px; font-weight: 600; letter-spacing: -0.01em; color: #e2e8f0; }
-      .prob-punch { margin-top: 46px; font-size: 50px; font-weight: 800; letter-spacing: -0.02em; }
-
-      /* ---- scene 3 ---- */
-      .arch { margin-top: 34px; display: flex; flex-direction: column; align-items: center; }
-      .arch-row { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; }
+      /* ---------- scene 2 ---------- */
+      .arch { margin-top: 22px; display: flex; flex-direction: column; align-items: center; }
+      .arch-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
       .pill {
-        padding: 16px 30px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20,35,61,0.92);
-        font-size: 27px; font-weight: 600; color: #dbeafe; white-space: nowrap;
+        padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line); background: rgba(18,26,42,0.94);
+        font-size: 20px; font-weight: 600; color: #dbe3ee; white-space: nowrap;
       }
-      .pill small { font-family: var(--mono); font-size: 18px; color: var(--muted); margin-left: 10px; font-weight: 400; }
+      .pill small { font-family: var(--mono); font-size: 19px; color: var(--muted); margin-left: 8px; font-weight: 400; }
       .node {
-        width: 1420px; border-radius: 18px; background: rgba(16,27,48,0.94); border: 1px solid var(--line);
-        padding: 20px 34px; display: flex; align-items: center; gap: 26px;
+        width: 960px; border-radius: 13px; background: rgba(18,26,42,0.95); border: 1px solid var(--line);
+        padding: 13px 24px; display: flex; align-items: center; gap: 18px;
       }
-      .node-title { font-family: var(--mono); font-size: 31px; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
-      .node-sub { font-size: 24px; color: var(--muted); }
-      .node.hot { border-color: #38bdf8; background: rgba(18,39,66,0.96); box-shadow: 0 0 0 1px rgba(56,189,248,0.25), 0 20px 60px rgba(56,189,248,0.10); }
-      .core { width: 1420px; border-radius: 18px; background: rgba(16,27,48,0.94); border: 1px solid var(--line); padding: 22px 32px; }
-      .core-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
-      .chips { display: flex; flex-wrap: wrap; gap: 12px; }
-      .mod { font-family: var(--mono); font-size: 22px; padding: 9px 18px; border-radius: 9px; background: #1a2e4f; border: 1px solid #31507c; color: #dbeafe; }
-      .mod.hot { background: #1c3a5f; border-color: #38bdf8; color: #e0f2fe; }
-      .arrow { width: 26px; height: 34px; display: flex; align-items: center; justify-content: center; }
+      .node-title { font-family: var(--mono); font-size: 25px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+      .node-sub { font-size: 20px; color: var(--muted); white-space: nowrap; }
+      .node.hot { border-color: var(--gold); background: rgba(34,28,16,0.55); box-shadow: 0 0 0 1px rgba(227,181,94,0.22), 0 14px 40px rgba(227,181,94,0.10); }
+      .core { width: 960px; border-radius: 13px; background: rgba(18,26,42,0.95); border: 1px solid var(--line); padding: 14px 22px; }
+      .core-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+      .mod { font-family: var(--mono); font-size: 19px; padding: 6px 12px; border-radius: 7px; background: #19253a; border: 1px solid #2e3e59; color: #d7e0ec; }
+      .mod.hot { background: rgba(227,181,94,0.10); border-color: rgba(227,181,94,0.6); color: var(--gold-hi); }
+      .arrow { height: 22px; display: flex; align-items: center; justify-content: center; }
       .arrow svg { display: block; }
 
-      /* ---- scene 4 ---- */
-      .feat-grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+      /* ---------- scene 3 ---------- */
+      .feat-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
       .feat {
-        border-radius: 20px; background: rgba(16,27,48,0.9); border: 1px solid var(--line);
-        padding: 30px 34px 32px 34px; height: 264px; display: flex; flex-direction: column;
+        border-radius: 15px; background: rgba(18,26,42,0.92); border: 1px solid var(--line);
+        padding: 20px 24px 20px 24px; height: 176px; display: flex; flex-direction: column;
       }
-      .feat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-      .feat-idx { font-family: var(--mono); font-size: 20px; color: #6f85a3; letter-spacing: 2px; }
-      .feat-tag { font-family: var(--mono); font-size: 19px; color: #0b1220; background: #7dd3fc; border-radius: 7px; padding: 5px 11px; font-weight: 700; }
-      .feat-tag.v { background: #c4b5fd; }
-      .feat-tag.g { background: #6ee7b7; }
-      .feat-h { font-size: 39px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: #f8fafc; margin-bottom: 12px; }
-      .feat-p { font-size: 24px; line-height: 1.42; color: #b6c6dc; }
-      .feat-p .mono { color: #7dd3fc; font-size: 22px; }
+      .feat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      .feat-idx { font-family: var(--mono); font-size: 19px; color: #7d8ba0; letter-spacing: 1.5px; }
+      .feat-tag { font-family: var(--mono); font-size: 19px; color: #1b1408; background: var(--gold); border-radius: 6px; padding: 3px 9px; font-weight: 700; }
+      .feat-h { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; color: #f6f8fb; margin-bottom: 7px; }
+      .feat-p { font-size: 20px; line-height: 1.42; color: #b3c0d1; }
+      .feat-p .mono { color: var(--gold-hi); font-size: 19px; }
 
-      /* ---- scene 5 ---- */
-      #s5-inner { align-items: center; justify-content: center; text-align: center; padding-bottom: 110px; }
-      .s5-big { font-size: 132px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.02; }
+      /* ---------- scene 4 ---------- */
+      #s4-inner { align-items: center; justify-content: center; text-align: center; padding-bottom: 70px; }
+      .s4-big { font-size: 78px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.0; }
       .repo {
-        margin-top: 46px; display: inline-flex; align-items: center; gap: 22px; padding: 26px 48px;
-        border-radius: 20px; border: 1.5px solid #38bdf8; background: rgba(18,39,66,0.92);
-        font-family: var(--mono); font-size: 46px; font-weight: 700; color: #e0f2fe; letter-spacing: -0.01em;
+        margin-top: 28px; display: inline-flex; align-items: center; gap: 14px; padding: 16px 30px;
+        border-radius: 14px; border: 1.5px solid var(--gold); background: rgba(227,181,94,0.08);
+        font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--gold-hi); letter-spacing: -0.01em;
       }
-      .repo span.slash { color: #a78bfa; }
-      .s5-sub { margin-top: 36px; font-size: 32px; color: #b6c6dc; }
-      .s5-cmd {
-        margin-top: 34px; display: inline-flex; align-items: center; gap: 18px; font-family: var(--mono);
-        font-size: 30px; color: #e2e8f0; background: #0d1a2e; border: 1px solid var(--line);
-        border-radius: 14px; padding: 20px 34px;
+      .repo .slash { color: #b98d3e; }
+      .s4-sub { margin-top: 22px; font-size: 22px; color: #b3c0d1; }
+      .s4-cmd {
+        margin-top: 20px; display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono);
+        font-size: 21px; color: #e6ecf4; background: #0c1322; border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 22px;
       }
-      .s5-cmd span.p { color: #34d399; }
+      .s4-cmd .p { color: var(--gold); }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1920" data-height="1080" data-fps="30">
-      <!-- persistent background -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1280" data-height="720" data-fps="30">
       <div class="bg" data-layout-ignore></div>
       <div class="grid-lines" data-layout-ignore></div>
       <div class="progress-wrap" data-layout-ignore><div id="progress-bar" class="progress-bar"></div></div>
       <div class="foot" data-layout-ignore><span>NIX · RUST AI DELIVERY STACK</span><span>v0.3.0 · MIT</span></div>
 
-      <!-- ================= SCENE 1 · TITLE ================= -->
-      <section id="s1" class="scene clip" data-start="0" data-duration="4.6" data-track-index="0">
+      <!-- ============ SCENE 1 · TITLE (0 → 3.6) ============ -->
+      <section id="s1" class="scene clip" data-start="0" data-duration="3.6" data-track-index="0">
         <div id="s1-inner" class="inner">
           <div class="s1-left">
             <div id="s1-chip" class="chip"><span class="dot"></span>OPEN SOURCE · RUST · v0.3.0</div>
-            <h1 id="s1-title" class="s1-title grad">Nix</h1>
+            <h1 id="s1-title" class="s1-title goldgrad">Nix</h1>
             <p id="s1-tag" class="s1-tag">An open-source AI stack for<br />disciplined software delivery.</p>
             <p id="s1-sub" class="s1-sub">Built in the shadow. Designed to illuminate.</p>
             <div id="s1-line" class="accent-line"></div>
           </div>
           <div id="s1-term" class="term" data-layout-ignore>
-            <div class="term-bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+            <div class="term-bar"><i style="background:#8a6a3a"></i><i style="background:#e3b55e"></i><i style="background:#f4d79c"></i></div>
             <div class="term-body">
               <div class="t-dim"># build from source</div>
               <div><span class="t-cmd">$</span> cargo build --release --locked</div>
-              <div class="t-dim" style="margin-top:14px"># one native binary</div>
+              <div class="t-dim" style="margin-top:8px"># one native binary</div>
               <div><span class="t-cmd">$</span> nix-ai version</div>
               <div class="t-out">0.3.0</div>
-              <div class="t-dim" style="margin-top:14px"># check the install</div>
+              <div class="t-dim" style="margin-top:8px"># check the install</div>
               <div><span class="t-cmd">$</span> nix-ai doctor</div>
               <div class="t-ok">✓ stack status report</div>
             </div>
@@ -185,112 +163,87 @@
         </div>
       </section>
 
-      <!-- ================= SCENE 2 · PROBLEM ================= -->
-      <section id="s2" class="scene clip" data-start="4.6" data-duration="4.6" data-track-index="0">
+      <!-- ============ SCENE 2 · ARCHITECTURE PIPELINE (3.6 → 7.2) ============ -->
+      <section id="s2" class="scene clip" data-start="3.6" data-duration="3.6" data-track-index="0">
         <div id="s2-inner" class="inner">
-          <div id="s2-label" class="label">The problem</div>
-          <h2 id="s2-h" class="h2">Speed first. <span class="muted">Thinking second.</span></h2>
-          <div class="prob-list">
-            <div id="p1" class="prob-row"><span class="prob-num">01</span><span class="prob-txt">Prompt chaos instead of explicit contracts</span></div>
-            <div id="p2" class="prob-row"><span class="prob-num">02</span><span class="prob-txt">Disposable automation instead of verified delivery</span></div>
-            <div id="p3" class="prob-row"><span class="prob-num">03</span><span class="prob-txt">Memory that dies when the session ends</span></div>
-          </div>
-          <div id="s2-punch" class="prob-punch">Nix goes <span class="grad">the other way.</span></div>
-        </div>
-      </section>
-
-      <!-- ================= SCENE 3 · ARCHITECTURE ================= -->
-      <section id="s3" class="scene clip" data-start="9.2" data-duration="6.2" data-track-index="0">
-        <div id="s3-inner" class="inner">
-          <div id="s3-label" class="label">Architecture</div>
-          <h2 id="s3-h" class="h2">One binary. <span class="grad">Explicit layers.</span></h2>
+          <div id="s2-label" class="label">Architecture</div>
+          <h2 id="s2-h" class="h2">One binary. <span class="gold">Explicit layers.</span></h2>
           <div class="arch">
             <div id="a-surf" class="arch-row">
-              <div class="pill">OpenCode <small>commands · skills · agents</small></div>
-              <div class="pill">Codex <small>user skills · MCP</small></div>
-              <div class="pill">Phoenix host <small>read-only detection</small></div>
+              <div class="pill">OpenCode</div>
+              <div class="pill">Codex</div>
+              <div class="pill">Phoenix host <small>read-only</small></div>
             </div>
-            <div id="a-ar1" class="arrow"><svg width="26" height="34" viewBox="0 0 26 34"><path d="M13 0 V26 M4 19 L13 30 L22 19" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="a-ar1" class="arrow"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 1 V17 M3 12 L9 20 L15 12" stroke="#b98d3e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
             <div id="a-cli" class="node hot">
               <div class="node-title">nix-ai</div>
-              <div class="node-sub">single native CLI + TUI · no Node.js runtime · preview → install → update → remove</div>
+              <div class="node-sub">native CLI + TUI · no Node.js runtime · install → update → remove</div>
             </div>
-            <div id="a-ar2" class="arrow"><svg width="26" height="34" viewBox="0 0 26 34"><path d="M13 0 V26 M4 19 L13 30 L22 19" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="a-ar2" class="arrow"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 1 V17 M3 12 L9 20 L15 12" stroke="#b98d3e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
             <div id="a-core" class="core">
               <div class="core-head"><div class="node-title">nix-core</div><div class="node-sub">library · contracts · catalogs · engines</div></div>
               <div class="chips">
-                <span class="mod">skills catalog · 51</span>
+                <span class="mod">skills · 51</span>
                 <span class="mod">agents · 28</span>
                 <span class="mod">mcp · 6</span>
-                <span class="mod">workflows · SDD/TDD</span>
+                <span class="mod">SDD + TDD workflows</span>
                 <span class="mod hot">RDD review:*</span>
                 <span class="mod hot">judgment:*</span>
-                <span class="mod">security · scan</span>
+                <span class="mod">security:scan</span>
                 <span class="mod">release manifest</span>
-                <span class="mod">phoenix detect</span>
               </div>
             </div>
-            <div id="a-ar3" class="arrow"><svg width="26" height="34" viewBox="0 0 26 34"><path d="M13 0 V26 M4 19 L13 30 L22 19" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div id="a-ar3" class="arrow"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 1 V17 M3 12 L9 20 L15 12" stroke="#b98d3e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
             <div id="a-state" class="arch-row">
-              <div class="pill">Nix home <small>config · records · backups</small></div>
-              <div class="pill">Engram <small>persistent memory</small></div>
-              <div class="pill">Pinned git skills <small>installed on demand</small></div>
+              <div class="pill">Nix home <small>config · records</small></div>
+              <div class="pill">Engram <small>memory</small></div>
+              <div class="pill">Pinned git skills</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= SCENE 4 · FEATURES ================= -->
-      <section id="s4" class="scene clip" data-start="15.4" data-duration="7.0" data-track-index="0">
-        <div id="s4-inner" class="inner">
-          <div id="s4-label" class="label">What it does today</div>
-          <h2 id="s4-h" class="h2">Guardrails, <span class="grad">not vibes.</span></h2>
+      <!-- ============ SCENE 3 · KEY CAPABILITIES (7.2 → 10.8) ============ -->
+      <section id="s3" class="scene clip" data-start="7.2" data-duration="3.6" data-track-index="0">
+        <div id="s3-inner" class="inner">
+          <div id="s3-label" class="label">What it does today</div>
+          <h2 id="s3-h" class="h2">Guardrails, <span class="gold">not vibes.</span></h2>
           <div class="feat-grid">
             <div id="f1" class="feat">
               <div class="feat-top"><span class="feat-idx">01 / CATALOG</span><span class="feat-tag">v0.3.0</span></div>
               <div class="feat-h">51 skills · 28 agents</div>
-              <div class="feat-p">30 bundled skills + 21 pinned upstream skills, curated profiles and 28 globally managed specialist agents.</div>
+              <div class="feat-p">30 bundled + 21 pinned upstream skills, 6 optional MCPs, curated profiles.</div>
             </div>
             <div id="f2" class="feat">
-              <div class="feat-top"><span class="feat-idx">02 / REVIEW</span><span class="feat-tag v">DETERMINISTIC</span></div>
+              <div class="feat-top"><span class="feat-idx">02 / REVIEW</span><span class="feat-tag">DETERMINISTIC</span></div>
               <div class="feat-h">RDD review transactions</div>
-              <div class="feat-p"><span class="mono">review:start → freeze → assess → correct → validate → ack</span> with one bounded correction.</div>
+              <div class="feat-p"><span class="mono">review:start → freeze → assess → correct → validate → ack</span></div>
             </div>
             <div id="f3" class="feat">
-              <div class="feat-top"><span class="feat-idx">03 / JUDGMENT DAY</span><span class="feat-tag v">BLIND</span></div>
-              <div class="feat-h">Dual-review engine</div>
-              <div class="feat-p">Two blind judges, at most two scoped fix and re-judgment rounds, deterministic escalation.</div>
+              <div class="feat-top"><span class="feat-idx">03 / JUDGMENT DAY</span><span class="feat-tag">BLIND DUAL REVIEW</span></div>
+              <div class="feat-h">Two independent judges</div>
+              <div class="feat-p">Scoped fix rounds, at most two, with deterministic escalation.</div>
             </div>
             <div id="f4" class="feat">
-              <div class="feat-top"><span class="feat-idx">04 / WORKFLOWS</span><span class="feat-tag g">SDD + TDD</span></div>
-              <div class="feat-h">Resumable workflows</div>
-              <div class="feat-p">Independently configurable SDD and TDD records, plus 7 slash commands such as <span class="mono">/new-feat</span> and <span class="mono">/refactor</span>.</div>
-            </div>
-            <div id="f5" class="feat">
-              <div class="feat-top"><span class="feat-idx">05 / SECURITY</span><span class="feat-tag g">OPT-IN</span></div>
-              <div class="feat-h">Honest guardrails</div>
-              <div class="feat-p">Opt-in command hooks, a sensitive-path policy and static <span class="mono">security:scan</span> diagnostics for agent configs.</div>
-            </div>
-            <div id="f6" class="feat">
-              <div class="feat-top"><span class="feat-idx">06 / INTEGRATIONS</span><span class="feat-tag">MCP</span></div>
-              <div class="feat-h">6 optional MCPs</div>
-              <div class="feat-p">Playwright, Agent Browser, CodeGraph, Engram, REA and Context7 — installed only where Nix manages the entry.</div>
+              <div class="feat-top"><span class="feat-idx">04 / WORKFLOWS</span><span class="feat-tag">SDD + TDD</span></div>
+              <div class="feat-h">7 slash commands, resumable</div>
+              <div class="feat-p"><span class="mono">/new-feat · /refactor · /new-idea · /security-audit</span> and more.</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= SCENE 5 · CTA ================= -->
-      <section id="s5" class="scene clip" data-start="22.4" data-duration="5.6" data-track-index="0">
-        <div id="s5-inner" class="inner">
-          <div id="s5-label" class="label">Get started</div>
-          <h1 id="s5-big" class="s5-big">Ship with <span class="grad">discipline.</span></h1>
-          <div id="s5-repo" class="repo">github.com<span class="slash">/</span>Samuel-Urrego<span class="slash">/</span>Nix</div>
-          <div id="s5-sub" class="s5-sub">Rust workspace · MIT license · OpenCode + Codex targets · Phoenix-aware</div>
-          <div id="s5-cmd" class="s5-cmd"><span class="p">$</span> cargo build --release --locked</div>
+      <!-- ============ SCENE 4 · CTA (10.8 → 14.0) ============ -->
+      <section id="s4" class="scene clip" data-start="10.8" data-duration="3.2" data-track-index="0">
+        <div id="s4-inner" class="inner">
+          <div id="s4-label" class="label">Get started</div>
+          <h1 id="s4-big" class="s4-big">Ship with <span class="goldgrad">discipline.</span></h1>
+          <div id="s4-repo" class="repo">github.com<span class="slash">/</span>Samuel-Urrego<span class="slash">/</span>Nix</div>
+          <div id="s4-sub" class="s4-sub">Rust workspace · MIT license · OpenCode + Codex targets · Phoenix-aware</div>
+          <div id="s4-cmd" class="s4-cmd"><span class="p">$</span> cargo build --release --locked</div>
         </div>
       </section>
     </div>
@@ -298,52 +251,42 @@
     <script>
       const tl = gsap.timeline({ paused: true });
 
-      // progress bar across the whole film (0 → 28s)
-      tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 28, ease: "none" }, 0);
+      tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: 14, ease: "none" }, 0);
 
-      // ---------- Scene 1 (0 → 4.6) ----------
-      tl.fromTo("#s1-chip", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.15);
-      tl.fromTo("#s1-title", { opacity: 0, y: 70, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power4.out" }, 0.3);
-      tl.fromTo("#s1-tag", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.65);
-      tl.fromTo("#s1-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.95);
-      tl.fromTo("#s1-line", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: "power3.inOut" }, 1.05);
-      tl.fromTo("#s1-term", { opacity: 0, x: 70, rotate: 1.5 }, { opacity: 1, x: 0, rotate: 0, duration: 0.8, ease: "power3.out" }, 0.7);
-      tl.to("#s1-inner", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 4.2);
+      // Scene 1 (0 → 3.6)
+      tl.fromTo("#s1-chip", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+      tl.fromTo("#s1-title", { opacity: 0, y: 46, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power4.out" }, 0.22);
+      tl.fromTo("#s1-tag", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
+      tl.fromTo("#s1-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.72);
+      tl.fromTo("#s1-line", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 0.8);
+      tl.fromTo("#s1-term", { opacity: 0, x: 46 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.55);
+      tl.to("#s1-inner", { opacity: 0, y: -22, duration: 0.28, ease: "power2.in" }, 3.3);
 
-      // ---------- Scene 2 (4.6 → 9.2) ----------
-      tl.fromTo("#s2-label", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.75);
-      tl.fromTo("#s2-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 4.85);
-      tl.fromTo("#p1", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 5.25);
-      tl.fromTo("#p2", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 5.55);
-      tl.fromTo("#p3", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 5.85);
-      tl.fromTo("#s2-punch", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 6.55);
-      tl.to("#s2-inner", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 8.8);
+      // Scene 2 (3.6 → 7.2)
+      tl.fromTo("#s2-label", { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 3.72);
+      tl.fromTo("#s2-h", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" }, 3.8);
+      tl.fromTo("#a-surf", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 4.1);
+      tl.fromTo("#a-ar1", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.22, ease: "power2.out" }, 4.3);
+      tl.fromTo("#a-cli", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "power3.out" }, 4.45);
+      tl.fromTo("#a-ar2", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.22, ease: "power2.out" }, 4.68);
+      tl.fromTo("#a-core", { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, 4.82);
+      tl.fromTo("#a-core .mod", { opacity: 0, y: 10, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, stagger: 0.045, ease: "back.out(1.6)" }, 5.05);
+      tl.fromTo("#a-ar3", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.22, ease: "power2.out" }, 5.72);
+      tl.fromTo("#a-state", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 5.86);
+      tl.to("#s2-inner", { opacity: 0, y: -22, duration: 0.28, ease: "power2.in" }, 6.9);
 
-      // ---------- Scene 3 (9.2 → 15.4) ----------
-      tl.fromTo("#s3-label", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 9.35);
-      tl.fromTo("#s3-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 9.45);
-      tl.fromTo("#a-surf", { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 9.85);
-      tl.fromTo("#a-ar1", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.3, ease: "power2.out" }, 10.15);
-      tl.fromTo("#a-cli", { opacity: 0, y: 26, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 10.35);
-      tl.fromTo("#a-ar2", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.3, ease: "power2.out" }, 10.75);
-      tl.fromTo("#a-core", { opacity: 0, y: 26, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 10.95);
-      tl.fromTo("#a-core .mod", { opacity: 0, y: 14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.055, ease: "back.out(1.6)" }, 11.25);
-      tl.fromTo("#a-ar3", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.3, ease: "power2.out" }, 12.15);
-      tl.fromTo("#a-state", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 12.35);
-      tl.to("#s3-inner", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 15.0);
+      // Scene 3 (7.2 → 10.8)
+      tl.fromTo("#s3-label", { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 7.32);
+      tl.fromTo("#s3-h", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.42, ease: "power4.out" }, 7.4);
+      tl.fromTo(".feat", { opacity: 0, y: 22, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.11, ease: "power3.out" }, 7.72);
+      tl.to("#s3-inner", { opacity: 0, y: -22, duration: 0.28, ease: "power2.in" }, 10.5);
 
-      // ---------- Scene 4 (15.4 → 22.4) ----------
-      tl.fromTo("#s4-label", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 15.55);
-      tl.fromTo("#s4-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 15.65);
-      tl.fromTo(".feat", { opacity: 0, y: 34, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.14, ease: "power3.out" }, 16.1);
-      tl.to("#s4-inner", { opacity: 0, y: -30, duration: 0.35, ease: "power2.in" }, 22.0);
-
-      // ---------- Scene 5 (22.4 → 28.0) ----------
-      tl.fromTo("#s5-label", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 22.55);
-      tl.fromTo("#s5-big", { opacity: 0, y: 46, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power4.out" }, 22.65);
-      tl.fromTo("#s5-repo", { opacity: 0, y: 30, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 23.15);
-      tl.fromTo("#s5-sub", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 23.55);
-      tl.fromTo("#s5-cmd", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 23.85);
+      // Scene 4 (10.8 → 14.0)
+      tl.fromTo("#s4-label", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 10.92);
+      tl.fromTo("#s4-big", { opacity: 0, y: 32, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power4.out" }, 11.0);
+      tl.fromTo("#s4-repo", { opacity: 0, y: 20, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, 11.36);
+      tl.fromTo("#s4-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 11.62);
+      tl.fromTo("#s4-cmd", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 11.82);
 
       window.__timelines["main"] = tl;
       tl.seek(0);
