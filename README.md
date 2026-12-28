@@ -1,208 +1,294 @@
 <p align="center">
-  <img src="./docs/assets/logo.png" alt="Nix logo" width="420" />
+  <img src="./docs/assets/logo.png" alt="Nix logo" width="380" />
 </p>
 
 <h1 align="center">Nix</h1>
 
 <p align="center">
-  <strong>Built in the shadow. Designed to illuminate.</strong>
+  <strong>An open-source AI stack for disciplined software delivery.</strong><br />
+  <em>Built in the shadow. Designed to illuminate.</em>
 </p>
 
 <p align="center">
-  An open-source AI stack for disciplined software delivery.
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square" /></a>
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-a78bfa?style=flat-square" />
+  <img alt="Rust workspace" src="https://img.shields.io/badge/Rust-stable-000000?style=flat-square&logo=rust&logoColor=white" />
+  <img alt="Skills: 51" src="https://img.shields.io/badge/skills-51-1e3a5f?style=flat-square" />
+  <img alt="Agents: 28" src="https://img.shields.io/badge/agents-28-1e3a5f?style=flat-square" />
+  <img alt="Tests: 112 passing" src="https://img.shields.io/badge/tests-112%20passing-34d399?style=flat-square" />
 </p>
 
 <p align="center">
-  <em>Repository setup in progress — public URL coming soon.</em>
+  <a href="docs/media/nix-overview.mp4"><img src="docs/media/nix-overview-poster.png" alt="Nix overview video — click to play the 28-second MP4" width="840" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="docs/media/nix-overview.mp4">▶ Watch the 28-second overview</a> (1080p MP4, 5.2 MB) · <a href="docs/media/nix-overview/">HyperFrames recipe</a> · <a href="docs/architecture.svg">architecture diagram</a></sub>
 </p>
 
 ---
 
+## What is Nix
+
+Nix is a **Rust workspace** that installs, configures and runs a disciplined AI-delivery workflow on top of **OpenCode** and **Codex**. One native binary, `nix-ai`, manages a curated catalog of skills, specialist agents and optional MCP integrations, and ships deterministic engines for the parts of AI-assisted work that usually get skipped: review, verification and memory.
+
+- **`nix-core`** — library: catalogs, contracts, workflow records, review and Judgment Day engines, security diagnostics, release manifest.
+- **`nix-ai`** — the single native CLI + TUI binary. No Node.js or npm runtime is required to run it.
+- **State** — everything Nix owns lives under one global home (`NIX_AI_HOME`, otherwise `%APPDATA%\Nix AI Stack` on Windows or `$XDG_CONFIG_HOME/nix-ai` / `~/.config/nix-ai` elsewhere).
+
+Nix is not a model, an editor, or an autonomous agent framework. It is the stack around your coding agent: what gets installed, which rules apply, what gets recorded, and what must be verified before delivery.
+
 ## Why Nix
 
-Most AI coding setups optimize for speed first and thinking second.
+Most AI coding setups optimize for speed first and thinking second. Nix goes the other way: it keeps the strongest ideas from proven workflows and rebuilds them as explicit, testable contracts.
 
-Nix goes the other way.
+| Foundation | What it means in Nix today |
+|---|---|
+| **SDD** — Spec-Driven Development | `/new-feat` starts a resumable spec-first workflow with recorded evidence per step. |
+| **Strict TDD** | `/refactor` starts a TDD workflow; skipping RED requires a recorded reason. |
+| **Reviewers** | Deterministic **RDD review transactions** (`review:*`) freeze a candidate, assess risk, record findings, allow one bounded correction, validate and issue an acknowledgement token. |
+| **Judgment Day** | `judgment:*` runs a blind dual review with two judges, at most two scoped fix/re-judgment rounds, and deterministic escalation. |
+| **Memory** | Optional Engram MCP integration for persistent project memory, plus durable workflow, review, judgment and idea records under the Nix home. |
 
-Nix is being built as an opinionated AI stack for engineers who want structure, verification, and long-term ownership — not prompt chaos, disposable automation, or black-box habits.
+## What you can do today
 
-It keeps the strongest ideas from proven workflows and rebuilds them under a system that is modular, explicit, and fully extensible.
+- **Install from a catalog, not from scattered snippets** — 51 skills (30 bundled + 21 pinned upstream), 28 managed agents, 6 optional MCP integrations, and curated `stack` / `workflow` / `phoenix` profiles, with preview → install → update → remove lifecycle and backups. Nix never overwrites unmanaged targets.
+- **Run review as a transaction** — `review:start|freeze|assess|finding|correct|validate|ack|status|list` persist the candidate identity, risk tier, lenses, findings, the single bounded correction, validation evidence and acknowledgement per project under the Nix home.
+- **Run blind dual review** — `judgment:start|record|fix|rejudge|status|list` keep two judges independent, cap the loop at two rounds, and escalate deterministically when the review cannot converge.
+- **Drive workflows from slash commands** — 7 catalog commands (`/new-feat`, `/refactor`, `/new-idea`, `/new-project`, `/araxys`, `/security-audit`, `/new-startup`) executable from the CLI, installed as global OpenCode commands and Codex user skills.
+- **Add guardrails, honestly scoped** — opt-in global destructive-command hooks for PowerShell, cmd.exe and Git Bash, a sensitive-path policy, and static `security:scan` diagnostics for prompt, hook, MCP and permission configs plus secret-like values. These are guardrails, **not a sandbox**.
+- **Evaluate ideas in isolation** — the blind-judge engine runs isolated pro/con groups, five neutral evaluators and a bounded synthesis with audit hashes. Context isolation only; it is **not a process sandbox**.
+- **Know when you are inside Phoenix** — `phoenix:status` and `doctor` detect `.phoenix/`, notes/tasks/settings and `phoenix-*` MCPs read-only. `phoenix-*` names are reserved and preserved; they remain Phoenix-owned.
+- **Ship verifiable artifacts** — `release:manifest` / `release:verify` produce and check a SHA-256 manifest for `dist/`. Integrity only; digital signing is not implemented.
 
-## Vision
+## Quick start
 
-Nix exists to make AI-assisted development feel less like improvisation and more like engineering.
+**Requirements**
 
-The goal is to provide a stack where:
+- Windows 10/11 — the only platform verified for the 0.3.0 release. macOS and Linux are currently **unverified** (see the [support matrix](docs/support-matrix.md)).
+- Rust stable toolchain to build from source (validated with Rust 1.100.1).
+- Node.js, Git or other tools only when a selected optional skill or MCP server declares them.
 
-- planning is intentional,
-- implementation is disciplined,
-- verification is mandatory,
-- memory survives across sessions,
-- and specialization grows through reusable skills and agents.
-
-## Core foundations
-
-Nix starts from five non-negotiable foundations:
-
-- **SDD** — Spec-Driven Development for intentional change design
-- **Strict TDD** — tests are part of delivery, not decoration
-- **Reviewers** — quality gates for implementation and delivery
-- **Judgment Day** — adversarial review for high-confidence validation
-- **Engram** — persistent memory for continuity across sessions
-
-These are not side features. They are the spine of the stack.
-
-## What Nix is building
-
-Nix is a Rust workspace: `nix-core` owns the stack logic and `nix-ai` ships the single native CLI/TUI binary. No Node.js or npm runtime is required to run the CLI.
-
-```text
-agents/              # Agent, architecture, reviewer, and skill guidance
-docs/                # Roadmap, ADRs, installation, release, and compatibility docs
-skills/              # Bundled project skills and templates embedded into the binary
-crates/
-├── nix-core/        # Architecture, config, contracts, reviewers, stack heuristics, security, MCP, skills, agents, workflows
-└── nix-ai/          # CLI commands, renderers, TUI, and interactive keyboard driver
-```
-
-## Design principles
-
-| Principle | Meaning |
-|----------|---------|
-| Ownership over dependence | Nix owns the contracts, boundaries, and workflow semantics |
-| Adapters over coupling | External systems stay behind explicit interfaces |
-| Skills before agents | Repeated workflows become skills before they become specialists |
-| Verification over vibes | Delivery must be reviewable, testable, and explainable |
-| Evolution by design | The stack should grow without collapsing into prompt spaghetti |
-
-## Current status
-
-Nix `0.3.0` is a Rust CLI and user-scope AI stack that knows when it runs inside Phoenix. It provides a configuration TUI, global installation and lifecycle management for the Apache-2.0 Nix Core Codex skill, opt-in global destructive-operation safeguards plus a sensitive-path deny policy and static `security:scan` diagnostics, deterministic RDD review transactions (`review:*`) and Judgment Day blind dual review (`judgment:*`), independently configurable SDD and TDD workflows with resumable project-keyed records under the Nix home, a workflow command catalog (`/new-feat`, `/refactor`, `/new-idea`, `/new-project`, `/araxys`, `/security-audit`, `/new-startup`) with global OpenCode commands and Codex user skills, 28 globally managed agents (orchestrator, skill runner, domain and product-visualization specialists, stack advisor, explore/worker/verify/review/refuter/validator/judgment roles), 51 catalog skills (21 pinned external skills including the curated ECC stack subset plus 30 bundled Nix skills embedded into the binary), curated `stack`/`workflow`/`phoenix` skill profiles, 6 optional global MCP integrations (Playwright, Agent Browser, CodeGraph, Engram, REA, and Context7), an isolated blind-judge idea-evaluation engine, Phoenix detection (`phoenix:status` and `doctor`) plus reserved ownership of `phoenix-*` MCPs, configuration initialization, a doctor report, reviewer listing and heuristic reviewer reports, architecture recommendations, and a checksum-verified release manifest with an end-to-end lifecycle test suite. The public `stack:scan` command has been removed; repository-scanning heuristics remain an internal dependency of the reviewer command and are not a supported standalone feature.
-
-The original TypeScript/npm prototype was ported with feature parity and retired; the Rust workspace is the only supported implementation.
-
-Nix owns its state under a single global home: `NIX_AI_HOME` when set, otherwise `%APPDATA%\\Nix AI Stack` on Windows or `$XDG_CONFIG_HOME/nix-ai` (falling back to `~/.config/nix-ai`) elsewhere. Stack state, configuration, managed records, backups, project workflow/review/Judgment Day records, and idea records live there. Agent surfaces are also global: OpenCode uses `~/.config/opencode`, and Codex uses `$CODEX_HOME` or `~/.codex`, with user skills at `~/.agents/skills`. Nix preserves existing configuration and refuses to overwrite unmanaged targets. Codex custom slash prompts are deprecated upstream and are not used; Codex receives workflow skills instead. Additional agent adapters beyond OpenCode/Codex are not implemented yet; deterministic RDD/Judgment Day review contracts are implemented in Rust, while heuristic `reviewers:run` stays explicitly heuristic. Phoenix is detected read-only through `phoenix:status`/`doctor`; `phoenix-*` MCPs and project workspace files remain Phoenix-owned. Security hooks are global, opt-in advisory safeguards for Windows shells; sensitive-path policy and static `security:scan` diagnostics are additional guardrails, not a sandbox. External skills are installed from pinned upstream commits and are not vendored in this repository; curated profiles select reviewed sets. The blind-judge engine enforces context isolation but is not a process sandbox; it is available through `/new-idea` and `workflow:command`. Release checksums detect corruption and drift but are not a signature; digital signing is not implemented. See [the installation guide](docs/installation.md), [the release and compatibility guide](docs/release.md), [the support matrix](docs/support-matrix.md), [the component catalog](agents/component-catalog.md), [Phoenix host integration](agents/phoenix-host.md), [RDD/Judgment Day contracts](agents/review-transactions.md), [the security hook model](agents/security-hooks.md), [the workflow model](agents/workflows.md), [the workflow command catalog](agents/command-catalog.md), [the skill catalog](agents/skill-catalog.md), and [the blind-judge protocol](agents/blind-judge.md) for supported behavior and limits.
-
-## Getting started
+**Build and run from source (PowerShell)**
 
 ```powershell
+git clone https://github.com/Samuel-Urrego/Nix.git
+cd Nix
 cargo build --release --locked
-# Put target\release\nix-ai.exe on PATH, then:
-nix-ai
+
+# Confirm the binary, then open the TUI
+.\target\release\nix-ai.exe version
+.\target\release\nix-ai.exe
 ```
 
-Prebuilt release binaries are distributed through GitHub Releases with a SHA-256 manifest; see [the installation guide](docs/installation.md) for both install paths. `nix-ai` without arguments opens the configuration TUI. No Node.js or npm runtime is needed for the CLI; OpenCode and Codex are the supported targets. Some optional skills and MCP servers declare their own Node.js/npm or Git prerequisites.
+Put `target\release\nix-ai.exe` on `PATH` to call `nix-ai` from anywhere. Prebuilt release binaries are distributed through GitHub Releases with a SHA-256 manifest; see the [installation guide](docs/installation.md) for both install paths.
 
-### Quick path
+**First run**
 
-1. Install or build the native `nix-ai.exe` binary and put it on `PATH`.
-2. Run `nix-ai --version` to confirm the binary works.
-3. Run `nix-ai` and choose Codex and/or OpenCode in the TUI, then preview and install the specialists, skills, and commands you want.
-4. Configure optional MCPs and SDD/TDD from the TUI; security hooks remain separately opt-in.
-5. Verify the installation with `nix-ai doctor`.
+1. `nix-ai --version` confirms the binary works (`0.3.0`).
+2. `nix-ai` with no arguments opens the configuration TUI. Choose Codex and/or OpenCode, then preview and install the specialists, skills and commands you want.
+3. Configure optional MCPs and SDD/TDD from the TUI. Security hooks stay separately opt-in.
+4. `nix-ai doctor` prints the bootstrap status and read-only Phoenix host detection (`--json` for automation).
 
-Command-line lifecycle actions remain available for automation. The TUI is the recommended interactive path and asks before writing global configuration.
+Command-line lifecycle actions remain available for scripts; mutating actions require `--yes`.
 
-### Repository reading path
+## Command map
 
-1. Read [the product vision](agents/product-vision.md).
-2. Read [the architecture foundation](agents/architecture.md).
-3. Read [the roadmap](docs/roadmap.md).
-4. Check [the repository instructions](AGENTS.md) and [the skill style guide](agents/skill-style-guide.md).
-5. Browse the [agent system](agents/agent-system.md), [agent roadmap](agents/tech-agent-roadmap.md), [skill/agent matrix](agents/skill-agent-matrix.md), and [reviewer guidance](agents/reviewer-strategy.md).
+Run `nix-ai help` for the full list. Commands are grouped by what they manage:
 
-### Current repository focus
+| Area | Commands | Purpose |
+|---|---|---|
+| Setup & lifecycle | `doctor`, `phoenix:status`, `config:init`, `component`, `upgrade`, `version` | Diagnostics, Phoenix detection, global config, Nix Core skill lifecycle, self-update |
+| Skills | `skill:list`, `skill:status`, `skill:preview`, `skill:install`, `skill:update`, `skill:adopt`, `skill:remove`, `skill:new`, `skill:profiles`, `skill:profile` | Catalog installs from pinned git refs or bundled assets, scaffolding, curated profiles |
+| Agents | `agent:list`, `agent:status`, `agent:preview`, `agent:install`, `agent:update`, `agent:remove`, `agent:new` | 28 managed global specialist agents for OpenCode and Codex |
+| MCP integrations | `mcp:list`, `mcp:status`, `mcp:preview`, `mcp:install`, `mcp:update`, `mcp:remove` | Optional global MCP entries; removes only Nix-managed entries |
+| Workflows | `workflow:configure`, `workflow:status`, `workflow:start`, `workflow:advance`, `workflow:skip`, `workflow:resume`, `workflow:commands`, `workflow:command`, `workflow:install-commands` | SDD/TDD records, catalog commands, OpenCode/Codex command install |
+| RDD review | `review:start`, `review:freeze`, `review:assess`, `review:finding`, `review:correct`, `review:validate`, `review:ack`, `review:status`, `review:list` | Deterministic review transaction with one bounded correction |
+| Judgment Day | `judgment:start`, `judgment:record`, `judgment:fix`, `judgment:rejudge`, `judgment:status`, `judgment:list` | Blind dual review, scoped fix rounds, deterministic escalation |
+| Security | `security:hooks` (`preview`, `status`, `install`, `uninstall`), `security:scan` | Opt-in Windows shell hooks, sensitive-path policy, static diagnostics |
+| Reviewers & architecture | `reviewers:list`, `reviewers:run`, `arch:select` | Built-in reviewer reports (explicitly heuristic) and architecture recommendations |
+| Release | `release:manifest`, `release:verify` | SHA-256 manifest for `dist/` and verification |
 
-| Area | Status |
-|------|--------|
-| Brand and vision | Ready |
-| Architecture foundation | Ready |
-| Agent and skill conventions | Ready |
-| Rust CLI (`nix-core` + `nix-ai`) | Available; single native binary, no Node/npm runtime |
-| Legacy TypeScript/npm prototype | Retired after Rust parity port |
-| Public `stack:scan` command | Removed; internal heuristics remain for `reviewers:run` |
-| Codex Nix Core skill lifecycle | Available; installed under `~/.agents/skills/nix-core` |
-| Global destructive-operation safeguards | Available for Codex and OpenCode; opt-in, Windows shells only |
-| Optional SDD/TDD workflows | Available as independent settings with resumable project-keyed records under the Nix home; execution is exposed through the workflow command catalog |
-| Workflow command catalog | `/new-feat` (SDD), `/refactor` (TDD), `/new-idea` (blind-judge), `/new-project` (project skill/agent generator), `/araxys` (consumer-only integration), `/security-audit` (coverage-first audit), and `/new-startup` (investor-panel evaluation); CLI executor, global OpenCode commands, and Codex user skills |
-| Specialist agent catalog | 28 globally managed agents (orchestrator, skill runner, stack advisor, language/domain specialists, eight product-visualization roles, plus explore, worker, verify, review-lens, review-refuter, review-validator and judgment-judge roles) for OpenCode and Codex |
-| Phoenix host awareness | `phoenix:status` and `doctor` detect `.phoenix/`, notes/tasks/settings and `phoenix-*` MCPs read-only; Nix reserves `phoenix-*` names and never removes Phoenix entries; bundled `phoenix` skill maps every current Phoenix surface |
-| Optional MCP integrations | Playwright, Agent Browser, CodeGraph, Engram, REA, and Context7 available globally for OpenCode and Codex via CLI; `phoenix-tasks`/`phoenix-debug` remain Phoenix-owned |
-| Skill catalog and profiles | 51 catalog skills: 21 pinned external Git skills (original 7 plus 14 curated ECC stack entries) and 30 bundled Nix skills, including `phoenix`, `agent-browser`, `rdd`, `judgment-day`, delivery workflow skills and the eight Product Visualization Studio skills; `skill:profiles` exposes `stack`, `workflow` and `phoenix` |
-| Deterministic RDD review | `review:start|freeze|assess|finding|correct|validate|ack|status|list` persist candidate, risk, lenses, findings, one bounded correction, validation and acknowledgement under the Nix home |
-| Judgment Day | `judgment:start|record|fix|rejudge|status|list` run two blind judges with at most two scoped fix/re-judgment rounds and deterministic escalation |
-| Unified security diagnostics | Destructive-command guard, sensitive-path policy, `security:scan` for prompts/hooks/MCP/permission configs and secret-like values; existing opt-in hooks preserved |
-| Blind-judge idea evaluation | Isolated pro/con groups, five neutral evaluators, bounded synthesis, audit hashes, and a project skill; available through `/new-idea` and `workflow:command` |
-| Release packaging and checksums | SHA-256 manifest for a staged `dist/`, verify command, compatibility contract, and the Cargo release gate (`cargo fmt`, `cargo clippy`, `cargo test`, release build); signing not implemented |
-| Additional agent adapters | Not implemented |
+Dashboard-style `--json` output is available for `doctor`, `skill:status`, `skill:list`, `skill:profiles`, `agent:status`, `agent:list`, `mcp:status`, `mcp:list`, `workflow:status`, `workflow:commands`, `security:hooks --action=status`, `review:status|list` and `judgment:status|list`.
+
+## Architecture
+
+![Nix architecture overview: surfaces, nix-ai CLI/TUI, nix-core library, state and external inputs](docs/architecture.svg)
+
+```text
+agents/              # Agent, architecture, reviewer and skill guidance
+docs/                 # Installation, release, support matrix, roadmap, ADRs, architecture.svg, media
+skills/               # Bundled project skills (embedded into the binary) and templates
+crates/
+├── nix-core/         # Catalogs, config, contracts, review + judgment engines, security, MCP, skills, agents, workflows, release
+└── nix-ai/           # CLI commands, renderers, TUI and interactive keyboard driver
+```
+
+**Layers**
+
+- **Surfaces** — OpenCode (`~/.config/opencode`), Codex (`$CODEX_HOME` / `~/.codex`) and shared user skills (`~/.agents/skills`). Phoenix is detected read-only; its files and `phoenix-*` MCP entries are never modified.
+- **Interface** — the `nix-ai` binary parses commands, drives the TUI and delegates every decision to `nix-core`.
+- **Core library** — pure Rust modules with explicit contracts and no global state outside the Nix home.
+- **State** — one Nix home plus project-keyed records; adapters (MCP entries, skill directories, agent files) are written only where Nix manages them.
+
+### RDD review transaction
+
+```mermaid
+flowchart LR
+  A["review:start"] --> B["review:freeze<br/>candidate identity"]
+  B --> C["review:assess<br/>risk tier + lenses"]
+  C --> D["review:finding<br/>severity · lens · claim"]
+  D --> E["review:correct<br/>one bounded correction"]
+  E --> F["review:validate<br/>verified yes/no + evidence"]
+  F --> G["review:ack<br/>acknowledgement token"]
+  G --> H["review:status / list"]
+```
+
+### Judgment Day
+
+```mermaid
+sequenceDiagram
+  participant O as Orchestrator
+  participant A as Judge A (blind)
+  participant B as Judge B (blind)
+  participant T as judgment:* store
+  O->>T: judgment:start
+  T-->>O: transaction id
+  O->>A: independent review
+  O->>B: independent review
+  A->>T: judgment:record --judge=a
+  B->>T: judgment:record --judge=b
+  loop at most 2 scoped fix / re-judgment rounds
+    O->>T: judgment:fix --summary
+    O->>A: scoped re-judgment
+    O->>B: scoped re-judgment
+    A->>T: judgment:rejudge --judge=a
+    B->>T: judgment:rejudge --judge=b
+  end
+  T-->>O: judgment:status (deterministic escalation if unresolved)
+```
+
+## Catalog
+
+Counts verified against `nix-ai skill:list --json`, `agent:list --json`, `mcp:list --json` and `workflow:commands` on the 0.3.0 workspace.
+
+### Skills — 51 in the catalog
+
+**30 bundled skills** (embedded into the binary): `agent-browser`, `phoenix`, `python-fastapi`, `araxys-integration`, `craft-assets`, the stack guides (`rust-stack`, `go-stack`, `csharp-stack`, `cpp-stack`, `python-stack`, `css-stack`, `javascript-stack`, `typescript-stack`), workflow skills (`startup-tank`, `blind-judge`, `rdd`, `judgment-day`, `work-unit-commits`, `branch-pr`, `chained-pr`, `comment-writer`, `cognitive-doc-design`) and the eight Product Visualization Studio skills (`visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer`, `configurator-engineer`).
+
+**21 pinned external skills** (installed from upstream git commits, not vendored):
+
+| Source | Skills |
+|---|---|
+| [`affaan-m/ECC`](https://github.com/affaan-m/ECC) `2.2.3` | `rust-patterns`, `rust-testing`, `typescript-patterns`, `react-patterns`, `react-testing`, `frontend-patterns`, `fastapi-patterns`, `python-testing`, `security-review`, `verification-loop`, `e2e-testing`, `api-design`, `database-migrations`, `postgres-patterns` |
+| [`latent-spaces/brag`](https://github.com/latent-spaces/brag) `0.4.0` | `brag` |
+| [`grafana/skills`](https://github.com/grafana/skills) `main@cc33318` | `grafana-k6` |
+| [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) `main@c1c8a8c` | `security-audit` |
+| [`emilkowalski/skills`](https://github.com/emilkowalski/skills) `main@2d22863` | `emil-design-eng` |
+| [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill) `2.0.0-experimental` | `design-taste-frontend` |
+| [`morluto/rea`](https://github.com/morluto/rea) `6.8.0` | `rea` |
+| [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills) `2.0` | `accessibility` |
+
+The repository also keeps `skills/nix-core` (the Nix Core skill, installed through `component --component=skill.nix-core`) and `skills/mcp-authoring`, which are not part of the 51-skill catalog. See the [skill catalog](agents/skill-catalog.md) and [skill compatibility matrix](agents/skill-compatibility.md).
+
+**Curated profiles** — `skill:profiles` exposes `stack` (language, framework, API, database, security and verification skills), `workflow` (planning, review, documentation and delivery skills) and `phoenix` (Phoenix host integration).
+
+### Agents — 28 managed specialists
+
+| Group | Agents |
+|---|---|
+| Orchestration | `nix` (primary orchestrator), `skill-runner`, `stack-advisor` |
+| Domain specialists | `rust-specialist`, `typescript-specialist`, `javascript-specialist`, `python-specialist`, `go-specialist`, `csharp-specialist`, `cpp-specialist`, `css-specialist`, `python-fastapi-specialist`, `araxys-specialist` |
+| Review & verification roles | `explore`, `worker`, `verify`, `review-lens`, `review-refuter`, `review-validator`, `judgment-judge` |
+| Product visualization studio | `visualization-pm`, `forge-modeler`, `render-engineer`, `lookdev-artist`, `asset-producer`, `web-experience-pm`, `web-experience-designer`, `configurator-engineer` |
+
+All agents are installed globally for OpenCode and Codex, then previewed/installed/updated/removed through `agent:*`. Their specs live in [`agents/specs/`](agents/specs/) and [`agents/skill-agent-matrix.md`](agents/skill-agent-matrix.md).
+
+### Optional MCP integrations — 6
+
+| Id | Name | Purpose | Prerequisites |
+|---|---|---|---|
+| `playwright` | Playwright MCP | Browser automation, page inspection, end-to-end testing | Node.js (`npx`) |
+| `agent-browser` | Agent Browser MCP | Accessibility-tree snapshots, refs, HTTP reads, isolated sessions | Node.js 22+ (`agent-browser@0.45.1`) |
+| `codegraph` | CodeGraph MCP | Call graphs and impact analysis from a project-local install | Local package in `node_modules` |
+| `engram` | Engram MCP | Persistent project memory and session continuity | `engram` on `PATH` |
+| `rea` | REA MCP | Evidence-backed reverse engineering | Node.js 22.23.4+ / 24.22.1+ / 26.12.1+ |
+| `context7` | Context7 MCP | Up-to-date library documentation on demand | `npx` |
+
+Nix writes no MCP credentials and removes only entries it manages. `phoenix-tasks` and `phoenix-debug` are Phoenix-owned and rejected by Nix MCP commands. See [MCP integrations](agents/mcp-integrations.md).
+
+### Workflow commands — 7
+
+| Command | Kind | What it starts | Artifacts |
+|---|---|---|---|
+| `/new-feat` | workflow · SDD | Spec-first feature workflow | `<nix-home>/projects/<key>/workflows/<id>.json` |
+| `/refactor` | workflow · TDD | TDD refactor workflow (RED skip needs a reason) | `<nix-home>/projects/<key>/workflows/<id>.json` |
+| `/new-idea` | skill · blind-judge | Isolated idea evaluation | `<nix-home>/projects/<key>/ideas/<slug>.json` |
+| `/new-project` | generator | Project skill and specialist agents for this repository | `.agents/skills/…`, `.codex/agents/…`, `.opencode/agents/…` |
+| `/araxys` | skill | Consumer-only Araxys integration | installed skill |
+| `/security-audit` | skill | Coverage-first security audit with verified findings | installed skill |
+| `/new-startup` | skill | Isolated investor-panel evaluation | installed skill |
 
 ## Documentation
 
-- [Product vision](agents/product-vision.md)
-- [Architecture foundation](agents/architecture.md)
-- [Roadmap](docs/roadmap.md)
-- [Installation and first run](docs/installation.md)
-- [Release and compatibility](docs/release.md)
-- [Support matrix](docs/support-matrix.md)
-- [Component catalog](agents/component-catalog.md)
-- [Skill style guide](agents/skill-style-guide.md)
-- [Agent system guidance](agents/agent-system.md)
-- [Tech agent roadmap](agents/tech-agent-roadmap.md)
-- [Skill and agent matrix](agents/skill-agent-matrix.md)
-- [Reviewer specification](agents/reviewer-spec.md)
-- [Reviewer strategy](agents/reviewer-strategy.md)
-- [Security hooks and destructive-operation safeguards](agents/security-hooks.md)
-- [Optional SDD and TDD workflows](agents/workflows.md)
-- [Workflow command catalog](agents/command-catalog.md)
-- [Phoenix host integration](agents/phoenix-host.md)
-- [RDD review and Judgment Day contracts](agents/review-transactions.md)
-- [Optional MCP integrations](agents/mcp-integrations.md)
-- [Skill catalog and installation](agents/skill-catalog.md)
-- [Skill compatibility matrix](agents/skill-compatibility.md)
-- [Project skill authoring](agents/skill-authoring.md)
-- [Blind-judge idea evaluation](agents/blind-judge.md)
-- [Architecture selector guidance](agents/architecture-selector.md)
-- [Pattern review rules](agents/pattern-review-rules.md)
-- [Technology stack inventory](agents/stack-inventory.md)
+**Start here**
+- [Product vision](agents/product-vision.md) · [Architecture foundation](agents/architecture.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+- [Installation and first run](docs/installation.md) · [Release and compatibility](docs/release.md) · [Support matrix](docs/support-matrix.md)
+
+**Reference**
+- [Component catalog](agents/component-catalog.md) · [Skill catalog](agents/skill-catalog.md) · [Skill compatibility](agents/skill-compatibility.md) · [Skill and agent matrix](agents/skill-agent-matrix.md)
+- [Agent system guidance](agents/agent-system.md) · [Tech agent roadmap](agents/tech-agent-roadmap.md) · [Skill style guide](agents/skill-style-guide.md) · [Project skill authoring](agents/skill-authoring.md)
+- [RDD review and Judgment Day contracts](agents/review-transactions.md) · [Blind-judge idea evaluation](agents/blind-judge.md)
+- [Workflow model](agents/workflows.md) · [Workflow command catalog](agents/command-catalog.md) · [Optional MCP integrations](agents/mcp-integrations.md)
+- [Phoenix host integration](agents/phoenix-host.md) · [Security hooks and safeguards](agents/security-hooks.md)
+- [Reviewer specification](agents/reviewer-spec.md) · [Reviewer strategy](agents/reviewer-strategy.md) · [Pattern review rules](agents/pattern-review-rules.md) · [Architecture selector](agents/architecture-selector.md) · [Stack inventory](agents/stack-inventory.md)
+
+**Visuals**
+- [Architecture diagram (SVG)](docs/architecture.svg) · [Overview video (MP4)](docs/media/nix-overview.mp4) · [Video recipe and verification](docs/media/nix-overview/)
+
+## Development
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+cargo build --release --locked
+```
+
+These are the same gates the release workflow runs before uploading artifacts (see [docs/release.md](docs/release.md)).
+
+**Test suite** — `cargo test --locked --workspace` passed 112 tests, 0 failures on 2026-12-27:
+
+- `nix-core` integration suites (79 tests): agents, components, config, judgment, MCP, Phoenix, release, review, security, security scan, skills, workflows.
+- `nix-ai` integration suites (33 tests): CLI journeys (`cli.rs`, 18) and TUI journeys (`tui.rs`, 15).
+
+**Overview video** — `docs/media/nix-overview.mp4` is rendered from the HyperFrames recipe in [`docs/media/nix-overview/`](docs/media/nix-overview/) (28 s, 1920×1080, 30 fps, H.264). Re-render instructions and the recorded HyperFrames check / `ffprobe` evidence are in that folder.
+
+## Current status and limits
+
+Nix `0.3.0` is a working native CLI and TUI with a tested catalog and engines. What is deliberately **not** claimed:
+
+- **Platforms** — Windows 10/11 is the only supported platform; macOS and Linux are unverified.
+- **Agent adapters** — OpenCode and Codex only. No other adapter is implemented, and project-local installation is unsupported: skills, agents, MCPs, commands and hooks are global.
+- **Reviewers** — `reviewers:run` is explicitly heuristic. The deterministic guarantees live in the `review:*` and `judgment:*` transaction engines.
+- **Security** — hooks, sensitive-path policy and `security:scan` are advisory guardrails for Windows shells, not a sandbox.
+- **Blind judge** — enforces context isolation, not process isolation.
+- **Release checksums** — SHA-256 manifests detect corruption and drift; they are not signatures. Digital signing is not implemented.
+- **`stack:scan`** — removed as a public command; repository heuristics remain internal to `reviewers:run`.
+
+The original TypeScript/npm prototype was retired after the Rust port; the Rust workspace is the only supported implementation. Near-term direction is tracked in the [roadmap](docs/roadmap.md): more domain specialists, stronger orchestration rules, and portable provider contracts for memory and review.
 
 ## Contributing
 
-Nix is intended to be open source, but not directionless.
-
-If you want to contribute, the expectation is simple:
+Nix is intended to be open source, but not directionless. Contributions should:
 
 1. understand the architecture before adding abstractions,
 2. preserve clear module boundaries,
 3. prefer reusable skills over vague agent sprawl,
-4. treat tests, reviews, and documentation as part of the change.
+4. treat tests, reviews and documentation as part of the change.
 
-If a contribution makes the stack faster but less understandable, it is probably the wrong contribution.
-
-Before opening a PR, read:
-
-- `C:\Proyectos\Nix\CONTRIBUTING.md`
-- `C:\Proyectos\Nix\CODE_OF_CONDUCT.md`
-- `C:\Proyectos\Nix\SECURITY.md`
-
-## Long-term direction
-
-Over time, Nix will grow into a system with:
-
-- specialist agents for recurring technology domains,
-- project skills for repetitive engineering workflows,
-- strong orchestration rules,
-- portable provider contracts for memory and review systems.
-
-The point is not to have “more AI”.
-
-The point is to have a better-engineered AI stack.
-
-## Philosophy
-
-Nix is inspired by a simple belief:
-
-> AI should accelerate disciplined engineering, not replace it.
+If a contribution makes the stack faster but less understandable, it is probably the wrong contribution. Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) before opening a PR.
 
 ## License
 
-This project is licensed under the MIT License. See `C:\Proyectos\Nix\LICENSE`.
+MIT — see [LICENSE](LICENSE).

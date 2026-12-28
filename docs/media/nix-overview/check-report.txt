@@ -1,0 +1,7 @@
+﻿HyperFrames check report (hyperframes 0.10.79, project docs/media/nix-overview)
+overall ok: True
+lint: ok=True errors=0 warnings=5
+runtime: ok=True errors=0 warnings=0
+layout: ok=True errors=0 warnings=0
+contrast: ok=True errors=0 warnings=0
+craft: ok=True errors=0 warnings=9

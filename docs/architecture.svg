@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">Nix architecture overview</title>
+  <desc id="desc">Nix is a Rust workspace: nix-ai CLI and TUI on top of the nix-core library, managing skills, agents, MCP integrations, workflows, RDD review transactions, Judgment Day and security diagnostics under a single Nix home, targeting OpenCode and Codex and detecting Phoenix as a host.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#101b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; fill: #e2e8f0; }
+      .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+      .muted { fill: #94a3b8; }
+      .dim { fill: #64748b; }
+      .title { font-size: 30px; font-weight: 700; fill: #f8fafc; }
+      .subtitle { font-size: 14px; fill: #94a3b8; }
+      .layer { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; fill: #7dd3fc; }
+      .band-title { font-size: 17px; font-weight: 700; fill: #f1f5f9; }
+      .band-sub { font-size: 12px; fill: #94a3b8; }
+      .box-title { font-size: 14px; font-weight: 700; fill: #f1f5f9; }
+      .box-text { font-size: 12px; fill: #cbd5e1; }
+      .chip { font-size: 11.5px; fill: #dbeafe; }
+      .count { font-size: 12px; font-weight: 700; fill: #0b1220; }
+      .badge { font-size: 11px; fill: #cbd5e1; }
+      .panel { fill: #131f33; stroke: #26364f; stroke-width: 1.2; }
+      .card { fill: #182741; stroke: #2c4060; stroke-width: 1; }
+      .card-hl { fill: #1a2d4a; stroke: #38bdf8; stroke-width: 1.2; }
+      .chipbg { fill: #1e3352; stroke: #33507a; stroke-width: 1; }
+      .arrow { stroke: #64748b; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1280" height="860" fill="url(#bg)" rx="18"/>
+
+  <!-- Header -->
+  <rect x="40" y="30" width="6" height="44" rx="3" fill="url(#accent)"/>
+  <text x="58" y="52" class="title">Nix — architecture overview</text>
+  <text x="58" y="72" class="subtitle">Rust AI delivery stack · one native binary, two agent surfaces, explicit contracts and persistent state</text>
+  <g transform="translate(1082, 32)">
+    <rect width="158" height="34" rx="17" fill="#182741" stroke="#2c4060"/>
+    <circle cx="18" cy="17" r="4" fill="#34d399"/>
+    <text x="30" y="21.5" class="badge">v0.3.0 · MIT · Rust</text>
+  </g>
+
+  <!-- Layer labels -->
+  <text x="40" y="118" class="layer">SURFACES</text>
+  <text x="40" y="220" class="layer">INTERFACE</text>
+  <text x="40" y="384" class="layer">CORE LIBRARY</text>
+  <text x="40" y="668" class="layer">STATE &amp; EXTERNAL</text>
+
+  <!-- Band 1: surfaces -->
+  <g>
+    <rect x="40" y="128" width="1200" height="68" rx="12" class="panel"/>
+    <!-- OpenCode -->
+    <rect x="58" y="140" width="266" height="44" rx="9" class="card"/>
+    <text x="74" y="159" class="box-title">OpenCode</text>
+    <text x="74" y="174" class="box-text mono">~/.config/opencode</text>
+    <!-- Codex -->
+    <rect x="338" y="140" width="266" height="44" rx="9" class="card"/>
+    <text x="354" y="159" class="box-title">Codex</text>
+    <text x="354" y="174" class="box-text mono">$CODEX_HOME / ~/.codex</text>
+    <!-- Phoenix -->
+    <rect x="618" y="140" width="404" height="44" rx="9" class="card"/>
+    <text x="634" y="159" class="box-title">Phoenix host <tspan class="muted" font-weight="400">(read-only detection)</tspan></text>
+    <text x="634" y="174" class="box-text">phoenix:status · doctor · phoenix-* MCPs stay Phoenix-owned</text>
+    <!-- Engram -->
+    <rect x="1036" y="140" width="186" height="44" rx="9" class="card"/>
+    <text x="1052" y="159" class="box-title">Engram</text>
+    <text x="1052" y="174" class="box-text">project memory via MCP</text>
+  </g>
+
+  <line x1="640" y1="196" x2="640" y2="222" class="arrow"/>
+
+  <!-- Band 2: nix-ai -->
+  <g>
+    <rect x="40" y="228" width="1200" height="124" rx="12" class="panel"/>
+    <rect x="58" y="246" width="270" height="88" rx="10" class="card-hl"/>
+    <text x="74" y="272" class="band-title mono">nix-ai</text>
+    <text x="74" y="292" class="band-sub">Single native binary · CLI + TUI</text>
+    <text x="74" y="310" class="band-sub">no Node.js or npm runtime needed</text>
+    <text x="74" y="326" class="band-sub">crates/nix-ai</text>
+
+    <!-- command chips -->
+    <g class="chip">
+      <rect x="344" y="246" width="190" height="26" rx="6" class="chipbg"/><text x="356" y="263" class="mono chip">doctor / phoenix:status</text>
+      <rect x="542" y="246" width="148" height="26" rx="6" class="chipbg"/><text x="554" y="263" class="mono chip">skill:* · profiles</text>
+      <rect x="698" y="246" width="76" height="26" rx="6" class="chipbg"/><text x="710" y="263" class="mono chip">agent:*</text>
+      <rect x="782" y="246" width="64" height="26" rx="6" class="chipbg"/><text x="794" y="263" class="mono chip">mcp:*</text>
+      <rect x="854" y="246" width="96" height="26" rx="6" class="chipbg"/><text x="866" y="263" class="mono chip">workflow:*</text>
+      <rect x="958" y="246" width="264" height="26" rx="6" class="chipbg"/><text x="970" y="263" class="mono chip">security:hooks · security:scan</text>
+
+      <rect x="344" y="282" width="124" height="26" rx="6" class="chipbg"/><text x="356" y="299" class="mono chip">review:* (RDD)</text>
+      <rect x="476" y="282" width="96" height="26" rx="6" class="chipbg"/><text x="488" y="299" class="mono chip">judgment:*</text>
+      <rect x="580" y="282" width="88" height="26" rx="6" class="chipbg"/><text x="592" y="299" class="mono chip">component</text>
+      <rect x="676" y="282" width="76" height="26" rx="6" class="chipbg"/><text x="688" y="299" class="mono chip">upgrade</text>
+      <rect x="760" y="282" width="88" height="26" rx="6" class="chipbg"/><text x="772" y="299" class="mono chip">release:*</text>
+      <rect x="856" y="282" width="196" height="26" rx="6" class="chipbg"/><text x="868" y="299" class="mono chip">reviewers:* · arch:select</text>
+
+      <text x="344" y="330" class="band-sub">Lifecycle commands: preview → install → update → remove, with managed records and backups; mutating actions require <tspan class="mono">--yes</tspan>.</text>
+    </g>
+  </g>
+
+  <line x1="640" y1="352" x2="640" y2="392" class="arrow"/>
+
+  <!-- Band 3: nix-core -->
+  <g>
+    <rect x="40" y="396" width="1200" height="244" rx="12" class="panel"/>
+    <!-- Row 1: 4 cards -->
+    <g>
+      <rect x="58" y="412" width="284" height="66" rx="9" class="card"/>
+      <text x="72" y="433" class="box-title">Skills catalog &amp; installer</text>
+      <text x="72" y="450" class="box-text">51 skills · 30 bundled + 21 pinned git</text>
+      <text x="72" y="466" class="box-text">profiles: stack · workflow · phoenix</text>
+
+      <rect x="354" y="412" width="284" height="66" rx="9" class="card"/>
+      <text x="368" y="433" class="box-title">Agent registry</text>
+      <text x="368" y="450" class="box-text">28 managed agents: orchestrator, reviewers,</text>
+      <text x="368" y="466" class="box-text">domain &amp; product-visualization specialists</text>
+
+      <rect x="650" y="412" width="278" height="66" rx="9" class="card"/>
+      <text x="664" y="433" class="box-title">MCP catalog &amp; adapters</text>
+      <text x="664" y="450" class="box-text">6 optional integrations: Playwright, Agent</text>
+      <text x="664" y="466" class="box-text">Browser, CodeGraph, Engram, REA, Context7</text>
+
+      <rect x="940" y="412" width="282" height="66" rx="9" class="card"/>
+      <text x="954" y="433" class="box-title">Workflows &amp; command catalog</text>
+      <text x="954" y="450" class="box-text">SDD + TDD records · 7 slash commands</text>
+      <text x="954" y="466" class="box-text">/new-feat · /refactor · /new-idea · …</text>
+    </g>
+    <!-- Row 2 -->
+    <g>
+      <rect x="58" y="488" width="378" height="66" rx="9" class="card-hl"/>
+      <text x="72" y="509" class="box-title">RDD review transactions <tspan class="muted" font-weight="400">— deterministic</tspan></text>
+      <text x="72" y="526" class="box-text mono">review:start|freeze|assess|finding|correct|</text>
+      <text x="72" y="542" class="box-text mono">validate|ack|status|list</text>
+
+      <rect x="448" y="488" width="378" height="66" rx="9" class="card-hl"/>
+      <text x="462" y="509" class="box-title">Judgment Day <tspan class="muted" font-weight="400">— blind dual review</tspan></text>
+      <text x="462" y="526" class="box-text mono">judgment:start|record|fix|rejudge|</text>
+      <text x="462" y="542" class="box-text mono">status|list · ≤ 2 scoped rounds</text>
+
+      <rect x="838" y="488" width="384" height="66" rx="9" class="card"/>
+      <text x="852" y="509" class="box-title">Security &amp; blind judge</text>
+      <text x="852" y="526" class="box-text">sensitive paths · destructive-command guard · scan</text>
+      <text x="852" y="542" class="box-text">isolated pro/con idea evaluation with audit hashes</text>
+    </g>
+    <!-- Row 3 -->
+    <g>
+      <rect x="58" y="564" width="284" height="58" rx="9" class="card"/>
+      <text x="72" y="585" class="box-title">Config &amp; paths</text>
+      <text x="72" y="602" class="box-text">NIX_AI_HOME resolution · JSON config</text>
+
+      <rect x="354" y="564" width="284" height="58" rx="9" class="card"/>
+      <text x="368" y="585" class="box-title">Phoenix detection</text>
+      <text x="368" y="602" class="box-text">.phoenix/ · tasks, notes, settings (read-only)</text>
+
+      <rect x="650" y="564" width="278" height="58" rx="9" class="card"/>
+      <text x="664" y="585" class="box-title">Reviewers &amp; architecture</text>
+      <text x="664" y="602" class="box-text">built-in reviewers (heuristic) · arch:select</text>
+
+      <rect x="940" y="564" width="282" height="58" rx="9" class="card"/>
+      <text x="954" y="585" class="box-title">Release manifest</text>
+      <text x="954" y="602" class="box-text">SHA-256 checksums · verify (not signing)</text>
+    </g>
+  </g>
+
+  <line x1="640" y1="640" x2="640" y2="678" class="arrow"/>
+
+  <!-- Band 4: state -->
+  <g>
+    <rect x="40" y="682" width="1200" height="110" rx="12" class="panel"/>
+    <rect x="58" y="696" width="560" height="82" rx="9" class="card"/>
+    <text x="72" y="717" class="box-title">Nix home <tspan class="muted mono" font-weight="400" font-size="11.5">— NIX_AI_HOME, else %APPDATA%\Nix AI Stack or ~/.config/nix-ai</tspan></text>
+    <text x="72" y="736" class="box-text">config.json · managed install records · backups · workflow, review, judgment and idea records</text>
+    <text x="72" y="754" class="box-text muted">Project-keyed records live under the Nix home, never inside your repository.</text>
+    <text x="72" y="770" class="box-text muted">Unmanaged targets are preserved; Nix refuses to overwrite them.</text>
+
+    <rect x="632" y="696" width="286" height="82" rx="9" class="card"/>
+    <text x="646" y="717" class="box-title">Agent surfaces (global)</text>
+    <text x="646" y="736" class="box-text">OpenCode config &amp; ~/.config/opencode</text>
+    <text x="646" y="754" class="box-text">Codex config &amp; $CODEX_HOME</text>
+    <text x="646" y="770" class="box-text">shared user skills in ~/.agents/skills</text>
+
+    <rect x="932" y="696" width="290" height="82" rx="9" class="card"/>
+    <text x="946" y="717" class="box-title">External inputs</text>
+    <text x="946" y="736" class="box-text">Pinned upstream skills (git refs, installed on demand)</text>
+    <text x="946" y="754" class="box-text">Optional MCP servers (own prerequisites)</text>
+    <text x="946" y="770" class="box-text">Engram local memory store · Phoenix workspace</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="40" y="822" class="dim" font-size="11.5">nix-core (library) + nix-ai (CLI/TUI) · Cargo workspace v0.3.0 · counts verified from nix-ai skill:list / agent:list / mcp:list / workflow:commands</text>
+  <text x="1240" y="822" class="dim" font-size="11.5" text-anchor="end">github.com/Samuel-Urrego/Nix</text>
+</svg>
